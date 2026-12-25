@@ -41,7 +41,7 @@ target_include_directories(BikiniBottom
 target_link_libraries(BikiniBottom PRIVATE
     glfw
     OpenGL::GL
-    glu32
+    OpenGL::GLU
 )
 
 # Copy assets beside the executable
