@@ -11,6 +11,7 @@
 #include <ctime>
 #include <GL/glu.h>
 #include "objects/TestObject.h"
+#include "../include/objects/houses/pineapple house/PineappleHouse.h"
 
 void initGL() {
 
@@ -49,10 +50,11 @@ int main()
     double time = glfwGetTime();
     double deltaTime;
 
-    TestObject object;
-
-    object.setPosition(0.0, 0.0, -5.0);
-    object.setScale(1.5, 1.5, 1.5);
+    PineappleHouse ph(50, 60);
+    ph.setRotation(-90.0, 0.0, 0.0);
+    ph.setPosition(0.0, -2.0, -8.0);
+    ph.setScale(0.2, 0.2, 0.2);
+    ph.loadTextures();
 
     while (!glfwWindowShouldClose(window))
     {
@@ -81,9 +83,9 @@ int main()
         deltaTime = currentTime - time;
         time = currentTime;
 
-        object.update(deltaTime);
+        ph.update(deltaTime);
 
-        object.render();
+        ph.render();
 
         glfwSwapBuffers(window);
         glfwPollEvents();

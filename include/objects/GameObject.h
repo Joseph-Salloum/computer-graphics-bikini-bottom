@@ -1,8 +1,12 @@
 
 #pragma once
 
+#include <vector>
 #include <GL/gl.h>
 #include "utils/MathUtils.h"
+#include "../utils/Gfx.h"
+#include "../utils/Helper.h"
+#include "../utils/Texture.h"
 
 class GameObject
 {
