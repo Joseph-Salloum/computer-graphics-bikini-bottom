@@ -1,79 +1,79 @@
-#include "PineappleHouse.h"
-
-#include <GL/gl.h>
+#include "../../../../include/objects/houses/pineapple house/PineappleHouse.h"
 #include <cmath>
 #include <algorithm>
-
-#include "../../../include/helpers/Helper.h"
+#include <utility>
 
 namespace
 {
-    constexpr float PI = 3.14159265358979323846f;
+    constexpr double PI = 3.14159265358979323846;
 
-    constexpr float X_MIN = 0.1f;
-    constexpr float X_MAX = 19.278973f;
+    constexpr double X_MIN = 0;
+    constexpr double X_MAX = 19.278973;
 
     constexpr int LOOKUP_STEPS = 5000;
 }
 
 PineappleHouse::PineappleHouse(
-    const Point& centerOfBase,
-    float orientation,
     int numOfPointsPerSide,
-    int numOfAngles,
-    unsigned int texture
-)
-    : centerOfBase(centerOfBase),
-      orientation(orientation),
-      numOfPointsPerSide(std::max(2, numOfPointsPerSide)),
-      numOfAngles(std::max(3, numOfAngles)),
-      texture(texture)
+    int numOfAngles)
+    : numOfPointsPerSide(std::max(2, numOfPointsPerSide)),
+      numOfAngles(std::max(3, numOfAngles))
 {
     calculateSidePoints();
 }
 
-float PineappleHouse::interpolation(float x) const
+void PineappleHouse::update(double deltaTime)
 {
-    return
-        -0.0000018341421566f * std::pow(x, 6) +
-         0.0000846264929389f * std::pow(x, 5) -
-         0.0016261158987924f * std::pow(x, 4) +
-         0.0189642417246160f * std::pow(x, 3) -
-         0.17921739930900f * std::pow(x, 2) +
-         1.0505968848637f * x +
-         3.8967136830322f;
+}
+
+void PineappleHouse::loadTextures()
+{
+    texture = LoadTexture("assets/textures/lot marble.jpg");
+}
+
+double PineappleHouse::interpolation(double x) const
+{
+    return -0.0001053 * std::pow(x, 5) +
+           0.004416 * std::pow(x, 4) -
+           0.06814 * std::pow(x, 3) +
+           0.4152 * std::pow(x, 2) -
+           0.5621 * x +
+           3.052;
+    return -0.0000018341421566 * std::pow(x, 6) +
+           0.0000846264929389 * std::pow(x, 5) -
+           0.0016261158987924 * std::pow(x, 4) +
+           0.0189642417246160 * std::pow(x, 3) -
+           0.17921739930900 * std::pow(x, 2) +
+           1.0505968848637 * x +
+           3.8967136830322;
 }
 
 void PineappleHouse::calculateSidePoints()
 {
     sidePoints.clear();
 
-    // Build a dense lookup table along the profile curve.
-    std::vector<Point> lookupPoints;
-    std::vector<float> cumulativeDistances;
+    std::vector<Vector3> lookupPoints;
+    std::vector<double> cumulativeDistances;
 
     lookupPoints.reserve(LOOKUP_STEPS + 1);
     cumulativeDistances.reserve(LOOKUP_STEPS + 1);
 
-    float totalDistance = 0.0f;
+    double totalDistance = 0.0;
 
     for (int i = 0; i <= LOOKUP_STEPS; i++)
     {
-        float t = static_cast<float>(i) / LOOKUP_STEPS;
+        double t = static_cast<double>(i) / LOOKUP_STEPS;
+        double x = X_MIN + t * (X_MAX - X_MIN);
+        double radius = std::max(0.0, interpolation(x));
 
-        float x = X_MIN + t * (X_MAX - X_MIN);
-        float radius = std::max(0.0f, interpolation(x));
-
-        // Swap the original X and Y axes.
-        // Radius becomes X, height becomes Z.
-        Point p(radius, 0.0f, x - X_MIN);
+        Vector3 p{radius, 0.0, x - X_MIN};
 
         if (i > 0)
         {
-            const Point& previous = lookupPoints.back();
+            const Vector3 &previous = lookupPoints.back();
 
-            float dx = p.x - previous.x;
-            float dz = p.z - previous.z;
+            double dx = p.x - previous.x;
+            double dz = p.z - previous.z;
 
             totalDistance += std::sqrt(dx * dx + dz * dz);
         }
@@ -82,23 +82,20 @@ void PineappleHouse::calculateSidePoints()
         cumulativeDistances.push_back(totalDistance);
     }
 
-    // Sample points at equal distances along the profile.
     sidePoints.reserve(numOfPointsPerSide);
 
     for (int i = 0; i < numOfPointsPerSide; i++)
     {
-        float targetDistance =
+        double targetDistance =
             totalDistance * i / (numOfPointsPerSide - 1);
 
         auto it = std::lower_bound(
             cumulativeDistances.begin(),
             cumulativeDistances.end(),
-            targetDistance
-        );
+            targetDistance);
 
         int index = static_cast<int>(
-            it - cumulativeDistances.begin()
-        );
+            it - cumulativeDistances.begin());
 
         if (index == 0)
         {
@@ -112,120 +109,91 @@ void PineappleHouse::calculateSidePoints()
             continue;
         }
 
-        float previousDistance = cumulativeDistances[index - 1];
-        float nextDistance = cumulativeDistances[index];
+        double previousDistance = cumulativeDistances[index - 1];
+        double nextDistance = cumulativeDistances[index];
 
-        float segmentLength = nextDistance - previousDistance;
+        double segmentLength = nextDistance - previousDistance;
 
-        float ratio = (segmentLength > 0.0f)
-            ? (targetDistance - previousDistance) / segmentLength
-            : 0.0f;
+        double ratio = segmentLength > 0.0
+                           ? (targetDistance - previousDistance) / segmentLength
+                           : 0.0;
 
-        const Point& a = lookupPoints[index - 1];
-        const Point& b = lookupPoints[index];
+        const Vector3 &a = lookupPoints[index - 1];
+        const Vector3 &b = lookupPoints[index];
 
-        Point sampledPoint(
+        sidePoints.push_back({
             a.x + (b.x - a.x) * ratio,
-            0.0f,
-            a.z + (b.z - a.z) * ratio
-        );
-
-        sidePoints.push_back(sampledPoint);
+            0.0,
+            a.z + (b.z - a.z) * ratio});
     }
 }
 
-Point PineappleHouse::rotatePoint(
-    const Point& point,
-    float angle
-) const
+Vector3 PineappleHouse::rotatePoint(
+    const Vector3 &Vector3,
+    double angle) const
 {
-    float radians = angle * PI / 180.0f;
+    double radians = angle * PI / 180.0;
 
-    float cosA = std::cos(radians);
-    float sinA = std::sin(radians);
+    double cosA = std::cos(radians);
+    double sinA = std::sin(radians);
 
-    return Point(
-        centerOfBase.x + point.x * cosA,
-        centerOfBase.y + point.x * sinA,
-        centerOfBase.z + point.z
-    );
+    return {
+        Vector3.x * cosA,
+        Vector3.x * sinA,
+        Vector3.z};
 }
 
-void PineappleHouse::loadTextures()
-{
-    // The texture ID is supplied to the constructor.
-    // Connect your project's texture loader here when needed.
-}
-
-void PineappleHouse::render() const
+void PineappleHouse::renderModel()
 {
     if (sidePoints.size() < 2)
         return;
 
-    std::vector<Point> currentSide;
-    std::vector<Point> nextSide;
+    std::vector<Vector3> currentSide;
+    std::vector<Vector3> nextSide;
 
     currentSide.reserve(numOfPointsPerSide);
     nextSide.reserve(numOfPointsPerSide);
 
-    float angleStep = 360.0f / numOfAngles;
+    const double angleStep = 360.0 / numOfAngles;
+    const double height = X_MAX - X_MIN;
 
-    // Start with the first side.
-    for (const Point& point : sidePoints)
-    {
-        currentSide.push_back(
-            rotatePoint(point, orientation)
-        );
-    }
+    for (const Vector3 &Vector3 : sidePoints)
+        currentSide.push_back(rotatePoint(Vector3, 0.0));
 
-    // Rotate around the Z axis.
     for (int angleCounter = 0;
          angleCounter < numOfAngles;
          angleCounter++)
     {
-        float currentAngle =
-            orientation + angleCounter * angleStep;
-
-        float nextAngle =
-            orientation + (angleCounter + 1) * angleStep;
+        double nextAngle = (angleCounter + 1) * angleStep;
 
         nextSide.clear();
 
-        // Calculate the next side by rotating the stored profile.
-        for (const Point& point : sidePoints)
-        {
-            nextSide.push_back(
-                rotatePoint(point, nextAngle)
-            );
-        }
+        for (const Vector3 &Vector3 : sidePoints)
+            nextSide.push_back(rotatePoint(Vector3, nextAngle));
 
         float u1 = static_cast<float>(angleCounter) / numOfAngles;
         float u2 = static_cast<float>(angleCounter + 1) / numOfAngles;
 
-        // Connect every two consecutive profile points.
         for (int i = 0; i < numOfPointsPerSide - 1; i++)
         {
-            float v1 = sidePoints[i].z / (X_MAX - X_MIN);
-            float v2 = sidePoints[i + 1].z / (X_MAX - X_MIN);
+            float v1 = static_cast<float>(sidePoints[i].z / height);
+            float v2 = static_cast<float>(sidePoints[i + 1].z / height);
 
-            std::vector<Point> face = {
+            std::vector<Vector3> face = {
                 currentSide[i],
                 nextSide[i],
                 nextSide[i + 1],
-                currentSide[i + 1]
-            };
+                currentSide[i + 1]};
 
             std::vector<std::pair<float, float>> texCoords = {
                 {u1, v1},
                 {u2, v1},
                 {u2, v2},
-                {u1, v2}
-            };
+                {u1, v2}};
 
             Helper::fillFace(face, texCoords, texture);
         }
 
-        // The next side becomes the current side.
         currentSide = nextSide;
     }
 }

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <GL/gl.h>
+#include "Gfx.h"
 
 struct Vector3 {
     GLdouble 

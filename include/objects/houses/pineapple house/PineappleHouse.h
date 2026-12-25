@@ -1,37 +1,30 @@
+
 #pragma once
 
-#include <vector>
-#include <utility>
-#include "../../helpers/Point.h"
+#include "objects/GameObject.h"
 
-class PineappleHouse
+class PineappleHouse : public GameObject
 {
 public:
     PineappleHouse(
-        const Point& centerOfBase,
-        float orientation = 0.0f,
-        int numOfPointsPerSide = 10,
-        int numOfAngles = 10,
-        unsigned int texture = 0
+        int numOfPointsPerSide = 50,
+        int numOfAngles = 60
     );
 
+    void update(double deltaTime) override;
     void loadTextures();
-    void render() const;
+
+protected:
+    void renderModel() override;
 
 private:
-    Point centerOfBase;
-    float orientation;
-
     int numOfPointsPerSide;
     int numOfAngles;
+    unsigned int texture = 0;
 
-    unsigned int texture;
+    std::vector<Vector3> sidePoints;
 
-    std::vector<Point> sidePoints;
-
-    float interpolation(float x) const;
-
+    double interpolation(double x) const;
     void calculateSidePoints();
-
-    Point rotatePoint(const Point& point, float angle) const;
+    Vector3 rotatePoint(const Vector3& Vector3, double angle) const;
 };
