@@ -1,7 +1,4 @@
 #include "../../../../include/objects/houses/pineapple house/PineappleHouse.h"
-#include <cmath>
-#include <algorithm>
-#include <utility>
 
 PineappleHouse::PineappleHouse(
     int numOfPointsPerSide,
