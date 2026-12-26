@@ -18,6 +18,7 @@ protected:
     void renderModel() override;
     void renderBody();
     void renderLeaves();
+    void renderLeaf(double leafRotation, double leafScale, double xmax, double yscale, double zmax);
     void renderLeaf(double leafRotation, double leafScale);
 
 private:
