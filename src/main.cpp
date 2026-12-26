@@ -11,7 +11,9 @@
 #include <ctime>
 #include <GL/glu.h>
 #include "objects/TestObject.h"
+#include "../include/objects/houses/pineapple house/PineappleHouse.h"
 #include "../include/objects/houses/squidward house/SquidwardHouse.h"
+#include "../include/objects/houses/rock house/RockHouse.h"
 
 void initGL() {
 
@@ -51,10 +53,20 @@ int main()
     double deltaTime;
 
     SquidwardHouse ph(5,8,27);
-    ph.setRotation(10, -20, 0.0);
-    ph.setPosition(0.0, -5.0, -50.0);
+    ph.setRotation(0, 20, 0.0);
+    ph.setPosition(-20.0, -5.0, -70.0);
     ph.setScale(0.7, 0.7, 0.7);
     ph.loadTextures();
+    RockHouse ph1;
+    ph1.setRotation(0, 20, 0.0);
+    ph1.setPosition(0.0, -5.0, -70.0);
+    ph1.setScale(0.5, 0.5, 0.5);
+    // ph1.loadTextures();
+    PineappleHouse ph2;
+    ph2.setRotation(0, 20, 0.0);
+    ph2.setPosition(20.0, -5.0, -70.0);
+    ph2.setScale(0.7, 0.7, 0.7);
+    ph2.loadTextures();
 
     while (!glfwWindowShouldClose(window))
     {
@@ -85,7 +97,13 @@ int main()
 
         ph.update(deltaTime);
 
+        glPushMatrix();
+        glRotated(20,1,1,0);
+        glTranslated(30,-20,-10);
         ph.render();
+        ph1.render();
+        ph2.render();
+        glPopMatrix();
 
         glfwSwapBuffers(window);
         glfwPollEvents();
