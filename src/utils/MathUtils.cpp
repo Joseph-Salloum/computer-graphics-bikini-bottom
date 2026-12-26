@@ -3,7 +3,21 @@
 #include <cstdlib>
 #include "utils/MathUtils.h"
 
-Vector3 Vector3::operator+(const Vector3& other) const {
+Vector3 Vector3::copyWithX(GLdouble nx) const
+{
+    return Vector3{nx,y,z};
+}
+Vector3 Vector3::copyWithY(GLdouble ny) const
+{
+    return Vector3{x,ny,z};
+}
+Vector3 Vector3::copyWithZ(GLdouble nz) const
+{
+    return Vector3{x,y,nz};
+}
+
+Vector3 Vector3::operator+(const Vector3 &other) const
+{
     return {x + other.x, y + other.y, z + other.z};
 }
 
