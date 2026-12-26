@@ -11,20 +11,29 @@ public:
         int numOfAngles = 60
     );
 
-    void update(double deltaTime) override;
     void loadTextures();
+    void update(double deltaTime) override;
 
 protected:
     void renderModel() override;
+    void renderBody();
+    void renderLeaves();
+    void renderLeaf(double leafRotation, double leafScale);
 
 private:
     int numOfPointsPerSide;
     int numOfAngles;
-    unsigned int texture = 0;
+    unsigned int pineappleTexture = 0;
+    unsigned int leafTexture = 0;
 
     std::vector<Vector3> sidePoints;
 
+    static constexpr double X_MIN = 0.1;
+    static constexpr double X_MAX = 19.278973;
+
     double interpolation(double x) const;
+
     void calculateSidePoints();
-    Vector3 rotatePoint(const Vector3& Vector3, double angle) const;
+
+    Vector3 rotatePoint(const Vector3& point, double angle) const;
 };
