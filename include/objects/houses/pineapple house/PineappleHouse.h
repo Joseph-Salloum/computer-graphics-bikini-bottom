@@ -3,6 +3,8 @@
 
 #include "objects/GameObject.h"
 #include "../custom elements/Chimney.h"
+#include "../custom elements/Door.h"
+#include "../custom elements/Window.h"
 
 class PineappleHouse : public GameObject
 {
@@ -21,7 +23,8 @@ protected:
     void renderLeaves();
     void renderLeaf(double leafRotation, double leafScale, double xmax, double yscale, double zmax);
     void renderChimney();
-    void renderLeaf(double leafRotation, double leafScale);
+    void renderDoor();
+    void renderWindow();
 
 private:
     int numOfPointsPerSide;
@@ -29,6 +32,8 @@ private:
     unsigned int pineappleTexture = 0;
     unsigned int leafTexture = 0;
     Chimney ch = Chimney(0.2,0.3,0.5,1);
+    Door door = Door(2,6);
+    Window window = Window(1.5);
 
     std::vector<Vector3> sidePoints;
 

@@ -1,8 +1,5 @@
 #include "../../../../include/objects/houses/custom elements/Chimney.h"
 
-#include <cmath>
-#include <utility>
-
 Chimney::Chimney(
     double radius1,
     double radius2,

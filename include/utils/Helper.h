@@ -1,3 +1,5 @@
+#pragma once
+
 #include "MathUtils.h"
 #include "vector"
 #include "Gfx.h"

@@ -1,7 +1,4 @@
 #include "../../../../include/objects/houses/pineapple house/PineappleHouse.h"
-#include <cmath>
-#include <algorithm>
-#include <utility>
 
 PineappleHouse::PineappleHouse(
     int numOfPointsPerSide,
@@ -11,6 +8,9 @@ PineappleHouse::PineappleHouse(
 {
     calculateSidePoints();
     ch.loadTextures();
+    door.setPosition(0,0,6.1);
+    window.setRotation(0,-30,0);
+    window.setPosition(-3,10.5,4.7);
 }
 
 void PineappleHouse::update(double deltaTime)
@@ -19,9 +19,8 @@ void PineappleHouse::update(double deltaTime)
 
 void PineappleHouse::loadTextures()
 {
-    pineappleTexture = LoadTexture("assets/textures/lot marble.jpg");
+    pineappleTexture = LoadTexture("assets/textures/fishbody.jpeg");
     leafTexture = LoadTexture("assets/textures/leaf 3.jpg");
-
 }
 
 double PineappleHouse::interpolation(double x) const
@@ -63,7 +62,7 @@ Vector3 PineappleHouse::rotatePoint(
 void PineappleHouse::renderModel()
 {
     renderBody();
-    
+
     glPushMatrix();
     glTranslated(0, 18, 0);
     renderLeaves();
@@ -73,6 +72,9 @@ void PineappleHouse::renderModel()
     glTranslated(5, 14, 0);
     renderChimney();
     glPopMatrix();
+
+    renderDoor();
+    renderWindow();
 }
 
 void PineappleHouse::renderBody()
@@ -121,7 +123,8 @@ void PineappleHouse::renderBody()
                 {u2, v2},
                 {u1, v2}};
 
-            Helper::fillFace(face, textureCoords, pineappleTexture);
+            if(!door.isInside(face) && !window.isInside(face))
+                Helper::fillFace(face, textureCoords, pineappleTexture);
         }
 
         currentSide = nextSide;
@@ -167,4 +170,14 @@ void PineappleHouse::renderLeaf(double leafRotation, double leafScale, double xm
 void PineappleHouse::renderChimney(){
     ch.setScale(0.6,1,1);
     ch.render();
+}
+
+void PineappleHouse::renderDoor()
+{
+    door.render();
+}
+
+void PineappleHouse::renderWindow()
+{
+    window.render();
 }

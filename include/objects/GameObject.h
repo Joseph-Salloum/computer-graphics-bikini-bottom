@@ -7,6 +7,7 @@
 #include "../utils/Gfx.h"
 #include "../utils/Helper.h"
 #include "../utils/Texture.h"
+#include "../utils/Color.h"
 
 class GameObject
 {
