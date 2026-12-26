@@ -4,10 +4,7 @@ void SquidwardHouse::loadTextures() {
     houseTexture = LoadTexture("assets/textures/lot marble.jpg");
 }
 
-SquidwardHouse::SquidwardHouse(double upperRadius, double lowerRadius, double height)
-    : upperRadius(upperRadius),
-      lowerRadius(lowerRadius),
-      height(height){
+SquidwardHouse::SquidwardHouse(double upperRadius, double lowerRadius, double height): upperRadius(upperRadius),lowerRadius(lowerRadius),height(height){
 
     if (upperRadius <= 0 || lowerRadius <= 0 || height <= 0)
         throw std::invalid_argument("Invalid Squidward house dimensions");
@@ -36,8 +33,6 @@ double SquidwardHouse::getRadiusAtHeight(double y) const {
 }
 
 void SquidwardHouse::calculateSidePoints() {
-    constexpr double PI = M_PI;
-
     const double frontStart = PI / 6.0;
     const double frontAngle = 2.0 * PI / 3.0;
     const double backAngle = 4.0 * PI / 3.0;
@@ -48,7 +43,6 @@ void SquidwardHouse::calculateSidePoints() {
     lowerCircle.reserve(TOTAL_POINTS);
     upperCircle.reserve(TOTAL_POINTS);
 
-    // Front points: 120 degrees.
     for (int i = 0; i < FRONT_POINTS; i++) {
         double angle = frontStart + frontAngle * i / FRONT_POINTS;
 
@@ -96,7 +90,6 @@ void SquidwardHouse::renderModel() {
 }
 
 void SquidwardHouse::renderBody() {
-    constexpr double PI = M_PI;
     constexpr int LOWER_SECTIONS = 25;
 
     const double frontStart = PI / 6.0;
@@ -104,7 +97,6 @@ void SquidwardHouse::renderBody() {
     const double backAngle = 4.0 * PI / 3.0;
     const double eyebrowY = height * 1.9/ 3.0;
 
-    // Returns the surface point at a given angle and height.
     auto getPoint = [&](double angle, double y) -> Vector3 {
         double radius = getRadiusAtHeight(y);
 
@@ -115,9 +107,6 @@ void SquidwardHouse::renderBody() {
         };
     };
 
-    // Converts an angle into a continuous texture U coordinate.
-    // U = 0 at the beginning of the front.
-    // U = 1 at the same position after one complete revolution.
     auto getU = [&](double angle) -> float {
         return static_cast<float>((angle - frontStart) / (2.0 * PI));
     };
