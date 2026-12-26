@@ -1,0 +1,47 @@
+
+#pragma once
+
+#include <GL/gl.h>
+#include "utils/MathUtils.h"
+
+class GameObject
+{
+public:
+    GameObject();
+    virtual ~GameObject() = default;
+
+    // Update the object's logic.
+    virtual void update(double deltaTime);
+
+    // Render the object with its transformations.
+    void render();
+
+    // Position
+    void setPosition(double x, double y, double z);
+    void translate(double x, double y, double z);
+
+    // Rotation in degrees
+    void setRotation(double x, double y, double z);
+    void rotate(double x, double y, double z);
+
+    // Scale
+    void setScale(double x, double y, double z);
+
+    // Vector getters
+    const Vector3& getPosition() const;
+    const Vector3& getRotation() const;
+    const Vector3& getScale() const;
+
+    // Individual position getters
+    double getX() const;
+    double getY() const;
+    double getZ() const;
+
+protected:
+    // Implemented by each derived game object.
+    virtual void renderModel() = 0;
+
+    Vector3 position;
+    Vector3 rotation;
+    Vector3 scale;
+};
