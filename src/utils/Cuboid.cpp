@@ -1,5 +1,31 @@
 #include "../../include/utils/Cuboid.h"
 
+namespace {
+    using Face = std::vector<Vector3>;
+    using UV = std::vector<std::pair<float, float>>;
+
+    UV createUV(float width, float height) {
+        return {
+            {0.0f, 0.0f},
+            {width, 0.0f},
+            {width, height},
+            {0.0f, height}
+        };
+    }
+
+    Vector3 getRotatedPoint(const Cuboid& cuboid, float localX, float localY) {
+        float radians = cuboid.rotZ * PI / 180.0f;
+        float cosine = std::cos(radians);
+        float sine = std::sin(radians);
+
+        return {
+            cuboid.center.x + localX * cosine - localY * sine,
+            cuboid.center.y + localX * sine + localY * cosine,
+            cuboid.center.z + cuboid.depth / 2.0f
+        };
+    }
+}
+
 Cuboid::Cuboid()
     : center(Vector3{0, 0, 0.5}), rotZ(0), width(2), height(2), depth(2) {}
 
@@ -18,7 +44,7 @@ void Cuboid::translate(float dx, float dy, float dz)
 
 void Cuboid::rotateZ(float degrees)
 {
-    const float radians = degrees * static_cast<float>(M_PI) / 180.0f;
+    const float radians = degrees * PI / 180.0f;
     const float cosine = std::cos(radians);
     const float sine = std::sin(radians);
 
@@ -27,182 +53,145 @@ void Cuboid::rotateZ(float degrees)
 
     center.x = oldX * cosine - oldY * sine;
     center.y = oldX * sine + oldY * cosine;
+
     rotZ += degrees;
 }
 
-void Cuboid::draw() const
-{
+void Cuboid::draw() const {
     draw(Color());
 }
 
-void Cuboid::draw(const Color& color) const
-{
+void Cuboid::draw(const Color& color) const {
+    float x0 = -width / 2.0f;
+    float x1 =  width / 2.0f;
+
+    float y0 = -height / 2.0f;
+    float y1 =  height / 2.0f;
+
+    float z0 = -depth / 2.0f;
+    float z1 =  depth / 2.0f;
+
+    std::vector<Face> faces = {
+        // Front (+Z)
+        {{x0, y0, z1}, {x1, y0, z1}, {x1, y1, z1}, {x0, y1, z1}},
+
+        // Back (-Z)
+        {{x1, y0, z0}, {x0, y0, z0}, {x0, y1, z0}, {x1, y1, z0}},
+
+        // Left (-X)
+        {{x0, y0, z0}, {x0, y0, z1}, {x0, y1, z1}, {x0, y1, z0}},
+
+        // Right (+X)
+        {{x1, y0, z1}, {x1, y0, z0}, {x1, y1, z0}, {x1, y1, z1}},
+
+        // Top (+Y)
+        {{x0, y1, z1}, {x1, y1, z1}, {x1, y1, z0}, {x0, y1, z0}},
+
+        // Bottom (-Y)
+        {{x0, y0, z0}, {x1, y0, z0}, {x1, y0, z1}, {x0, y0, z1}}
+    };
+
+    glPushAttrib(GL_ENABLE_BIT | GL_TEXTURE_BIT | GL_CURRENT_BIT);
+
     glDisable(GL_TEXTURE_2D);
     glColor3f(color.r, color.g, color.b);
 
     glPushMatrix();
+
     glTranslatef(center.x, center.y, center.z);
     glRotatef(rotZ, 0.0f, 0.0f, 1.0f);
 
-    const float x0 = -width / 2, x1 = width / 2;
-    const float y0 = -height / 2, y1 = height / 2;
-    const float z0 = -depth / 2, z1 = depth / 2;
+    for (const Face& face : faces) {
+        Helper::fillFace(face);
+    }
 
-    glBegin(GL_QUADS);
-
-    glNormal3f(0, 0, 1);
-    glVertex3f(x0, y0, z1);
-    glVertex3f(x1, y0, z1);
-    glVertex3f(x1, y1, z1);
-    glVertex3f(x0, y1, z1);
-
-    glNormal3f(0, 0, -1);
-    glVertex3f(x1, y0, z0);
-    glVertex3f(x0, y0, z0);
-    glVertex3f(x0, y1, z0);
-    glVertex3f(x1, y1, z0);
-
-    glNormal3f(-1, 0, 0);
-    glVertex3f(x0, y0, z0);
-    glVertex3f(x0, y0, z1);
-    glVertex3f(x0, y1, z1);
-    glVertex3f(x0, y1, z0);
-
-    glNormal3f(1, 0, 0);
-    glVertex3f(x1, y0, z1);
-    glVertex3f(x1, y0, z0);
-    glVertex3f(x1, y1, z0);
-    glVertex3f(x1, y1, z1);
-
-    glNormal3f(0, 1, 0);
-    glVertex3f(x0, y1, z1);
-    glVertex3f(x1, y1, z1);
-    glVertex3f(x1, y1, z0);
-    glVertex3f(x0, y1, z0);
-
-    glNormal3f(0, -1, 0);
-    glVertex3f(x0, y0, z0);
-    glVertex3f(x1, y0, z0);
-    glVertex3f(x1, y0, z1);
-    glVertex3f(x0, y0, z1);
-
-    glEnd();
     glPopMatrix();
+    glPopAttrib();
 }
 
-void Cuboid::draw(unsigned int woodTexture, float scale) const
-{
-    glEnable(GL_TEXTURE_2D);
-    glBindTexture(GL_TEXTURE_2D, woodTexture);
+void Cuboid::draw(unsigned int texture) const {
+    float x0 = -width / 2.0f;
+    float x1 =  width / 2.0f;
+
+    float y0 = -height / 2.0f;
+    float y1 =  height / 2.0f;
+
+    float z0 = -depth / 2.0f;
+    float z1 =  depth / 2.0f;
+
+    std::vector<Face> faces = {
+        // Front (+Z)
+        {{x0, y0, z1}, {x1, y0, z1}, {x1, y1, z1}, {x0, y1, z1}},
+
+        // Back (-Z)
+        {{x1, y0, z0}, {x0, y0, z0}, {x0, y1, z0}, {x1, y1, z0}},
+
+        // Left (-X)
+        {{x0, y0, z0}, {x0, y0, z1}, {x0, y1, z1}, {x0, y1, z0}},
+
+        // Right (+X)
+        {{x1, y0, z1}, {x1, y0, z0}, {x1, y1, z0}, {x1, y1, z1}},
+
+        // Top (+Y)
+        {{x0, y1, z1}, {x1, y1, z1}, {x1, y1, z0}, {x0, y1, z0}},
+
+        // Bottom (-Y)
+        {{x0, y0, z0}, {x1, y0, z0}, {x1, y0, z1}, {x0, y0, z1}}
+    };
+
+    // UV coordinates repeat according to the actual face dimensions.
+    std::vector<UV> textureCoords = {
+        createUV(1/height, 1/width), // Front
+        createUV(1/height, 1/width), // Back
+        createUV(1/height, 1/depth), // Left
+        createUV(1/height, 1/depth), // Right
+        createUV(1/depth, 1/width),  // Top
+        createUV(1/depth, 1/width)   // Bottom
+    };
+
+    glPushAttrib(GL_ENABLE_BIT | GL_TEXTURE_BIT | GL_CURRENT_BIT);
+
+    glColor3f(1.0f, 1.0f, 1.0f);
 
     glPushMatrix();
+
     glTranslatef(center.x, center.y, center.z);
     glRotatef(rotZ, 0.0f, 0.0f, 1.0f);
 
-    const float x0 = -width / 2, x1 = width / 2;
-    const float y0 = -height / 2, y1 = height / 2;
-    const float z0 = -depth / 2, z1 = depth / 2;
+    for (size_t i = 0; i < faces.size(); i++) {
+        Helper::fillFace(faces[i], textureCoords[i], texture);
+    }
 
-    glBegin(GL_QUADS);
-
-    glNormal3f(0, 0, 1);
-    glTexCoord2d(0, 0);
-    glVertex3f(x0, y0, z1);
-    glTexCoord2d(width/scale, 0);
-    glVertex3f(x1, y0, z1);
-    glTexCoord2d(width/scale, height/scale);
-    glVertex3f(x1, y1, z1);
-    glTexCoord2d(0, height/scale);
-    glVertex3f(x0, y1, z1);
-
-    glNormal3f(0, 0, -1);
-    glTexCoord2d(0, 0);
-    glVertex3f(x1, y0, z0);
-    glTexCoord2d(width/scale, 0);
-    glVertex3f(x0, y0, z0);
-    glTexCoord2d(width/scale, height/scale);
-    glVertex3f(x0, y1, z0);
-    glTexCoord2d(0, height/scale);
-    glVertex3f(x1, y1, z0);
-
-    glNormal3f(-1, 0, 0);
-    glTexCoord2d(0, 0);
-    glVertex3f(x0, y0, z0);
-    glTexCoord2d(depth/scale, 0);
-    glVertex3f(x0, y0, z1);
-    glTexCoord2d(depth/scale, height/scale);
-    glVertex3f(x0, y1, z1);
-    glTexCoord2d(0, height/scale);
-    glVertex3f(x0, y1, z0);
-
-    glNormal3f(1, 0, 0);
-    glTexCoord2d(0, 0);
-    glVertex3f(x1, y0, z1);
-    glTexCoord2d(depth/scale, 0);
-    glVertex3f(x1, y0, z0);
-    glTexCoord2d(depth/scale, height/scale);
-    glVertex3f(x1, y1, z0);
-    glTexCoord2d(0, height/scale);
-    glVertex3f(x1, y1, z1);
-
-    glNormal3f(0, 1, 0);
-    glTexCoord2d(0, 0);
-    glVertex3f(x0, y1, z1);
-    glTexCoord2d(width/scale, 0);
-    glVertex3f(x1, y1, z1);
-    glTexCoord2d(width/scale, depth/scale);
-    glVertex3f(x1, y1, z0);
-    glTexCoord2d(0, depth/scale);
-    glVertex3f(x0, y1, z0);
-
-    glNormal3f(0, -1, 0);
-    glTexCoord2d(0, 0);
-    glVertex3f(x0, y0, z0);
-    glTexCoord2d(width/scale, 0);
-    glVertex3f(x1, y0, z0);
-    glTexCoord2d(width/scale, depth/scale);
-    glVertex3f(x1, y0, z1);
-    glTexCoord2d(0, depth/scale);
-    glVertex3f(x0, y0, z1);
-
-    glEnd();
     glPopMatrix();
-    glDisable(GL_TEXTURE_2D);
+    glPopAttrib();
 }
 
-
-static Vector3 getRotatedPoint(const Cuboid &cuboid, float localX, float localY)
-{
-    const float radians = cuboid.rotZ * static_cast<float>(M_PI) / 180.0f;
-    const float cosine = std::cos(radians);
-    const float sine = std::sin(radians);
-
-    return Vector3{
-        cuboid.center.x + localX * cosine - localY * sine,
-        cuboid.center.y + localX * sine + localY * cosine,
-        cuboid.center.z + cuboid.depth / 2};
+Vector3 Cuboid::getTopLeftFacingVer() {
+    return getRotatedPoint(*this, -width / 2.0f, height / 2.0f);
 }
 
-Vector3 Cuboid::getTopLeftFacingVer()
-{
-    return getRotatedPoint(*this, -width / 2, height / 2);
+Vector3 Cuboid::getTopRightFacingVer() {
+    return getRotatedPoint(*this, width / 2.0f, height / 2.0f);
 }
 
-Vector3 Cuboid::getTopRightFacingVer()
-{
-    return getRotatedPoint(*this, width / 2, height / 2);
+Vector3 Cuboid::getMidLeftFacingVer(float ratio) {
+    ratio = std::clamp(ratio, 0.0f, 1.0f);
+
+    return getRotatedPoint(
+        *this,
+        -width / 2.0f,
+        -height / 2.0f + height * ratio
+    );
 }
 
-Vector3 Cuboid::getMidLeftFacingVer(float ratio)
-{
-    ratio = std::max(std::min(ratio, 1.0f), 0.0f);
-    return getRotatedPoint(*this, -width / 2, -height / 2 + height * ratio);
-}
+Vector3 Cuboid::getMidRightFacingVer(float ratio) {
+    ratio = std::clamp(ratio, 0.0f, 1.0f);
 
-Vector3 Cuboid::getMidRightFacingVer(float ratio)
-{
-    ratio = std::max(std::min(ratio, 1.0f), 0.0f);
-    return getRotatedPoint(*this, width / 2, -height / 2 + height * ratio);
+    return getRotatedPoint(
+        *this,
+        width / 2.0f,
+        -height / 2.0f + height * ratio
+    );
 }
 
 void Cuboid::drawSkybox(unsigned int front, unsigned int back, unsigned int left, unsigned int right, unsigned int top, unsigned int bottom) const {

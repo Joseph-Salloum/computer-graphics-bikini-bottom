@@ -214,7 +214,7 @@ bool Window::isInside(const std::vector<Vector3>& face) const
 
         // Check whether the point is inside the circular glass
         if (localX * localX + localY * localY <=
-            (innerRadius+0.3) * (innerRadius+0.3))
+            (innerRadius) * (innerRadius))
         {
             return true;
         }

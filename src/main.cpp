@@ -11,8 +11,7 @@
 #include <ctime>
 #include <GL/glu.h>
 #include "objects/TestObject.h"
-#include "../include/objects/houses/rock house/RockHouse.h"
-#include "../include/objects/houses/custom elements/Window.h"
+#include "../include/objects/houses/squidward house/SquidwardHouse.h"
 
 void initGL() {
 
@@ -51,11 +50,11 @@ int main()
     double time = glfwGetTime();
     double deltaTime;
 
-    RockHouse ph;
-    ph.setRotation(40, 20, 0.0);
-    ph.setPosition(0.0, -5.0, -60.0);
-    ph.setScale(1, 1, 1);
-    // ph.loadTextures();
+    SquidwardHouse ph(5,8,27);
+    ph.setRotation(10, -20, 0.0);
+    ph.setPosition(0.0, -5.0, -50.0);
+    ph.setScale(0.7, 0.7, 0.7);
+    ph.loadTextures();
 
     while (!glfwWindowShouldClose(window))
     {
