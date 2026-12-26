@@ -10,6 +10,7 @@ PineappleHouse::PineappleHouse(
       numOfAngles(std::max(3, numOfAngles))
 {
     calculateSidePoints();
+    ch.loadTextures();
 }
 
 void PineappleHouse::update(double deltaTime)
@@ -20,6 +21,7 @@ void PineappleHouse::loadTextures()
 {
     pineappleTexture = LoadTexture("assets/textures/lot marble.jpg");
     leafTexture = LoadTexture("assets/textures/leaf 3.jpg");
+
 }
 
 double PineappleHouse::interpolation(double x) const
@@ -61,7 +63,16 @@ Vector3 PineappleHouse::rotatePoint(
 void PineappleHouse::renderModel()
 {
     renderBody();
+    
+    glPushMatrix();
+    glTranslated(0, 18, 0);
     renderLeaves();
+    glPopMatrix();
+
+    glPushMatrix();
+    glTranslated(5, 14, 0);
+    renderChimney();
+    glPopMatrix();
 }
 
 void PineappleHouse::renderBody()
@@ -119,8 +130,6 @@ void PineappleHouse::renderBody()
 
 void PineappleHouse::renderLeaves()
 {
-    glPushMatrix();
-    glTranslated(0, 18, 0);
     double leafRotation = -10, leafScale = 1;
     double xmax = 2, yscale = 3, zmax = 1.5;
     for (int i = 0; i < 4; i++)
@@ -132,7 +141,6 @@ void PineappleHouse::renderLeaves()
         xmax *= 1.6;
         yscale /= 3;
     }
-    glPopMatrix();
 }
 void PineappleHouse::renderLeaf(double leafRotation, double leafScale, double xmax = 6, double yscale = 0.3, double zmax = 1.5)
 {
@@ -154,4 +162,9 @@ void PineappleHouse::renderLeaf(double leafRotation, double leafScale, double xm
         curr[1] = next[1];
     }
     glPopMatrix();
+}
+
+void PineappleHouse::renderChimney(){
+    ch.setScale(0.6,1,1);
+    ch.render();
 }

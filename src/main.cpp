@@ -12,6 +12,7 @@
 #include <GL/glu.h>
 #include "objects/TestObject.h"
 #include "../include/objects/houses/pineapple house/PineappleHouse.h"
+#include "../include/objects/houses/custom elements/Chimney.h"
 
 void initGL() {
 
@@ -52,7 +53,7 @@ int main()
 
     PineappleHouse ph(50, 60);
     ph.setRotation(0.0, 0.0, 0.0);
-    ph.setPosition(0.0, -20.0, -80.0);
+    ph.setPosition(0.0, 0.0, -80.0);
     ph.setScale(1, 1, 1);
     ph.loadTextures();
 

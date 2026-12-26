@@ -2,6 +2,7 @@
 #pragma once
 
 #include "objects/GameObject.h"
+#include "../custom elements/Chimney.h"
 
 class PineappleHouse : public GameObject
 {
@@ -19,6 +20,7 @@ protected:
     void renderBody();
     void renderLeaves();
     void renderLeaf(double leafRotation, double leafScale, double xmax, double yscale, double zmax);
+    void renderChimney();
     void renderLeaf(double leafRotation, double leafScale);
 
 private:
@@ -26,6 +28,7 @@ private:
     int numOfAngles;
     unsigned int pineappleTexture = 0;
     unsigned int leafTexture = 0;
+    Chimney ch = Chimney(0.2,0.3,0.5,1);
 
     std::vector<Vector3> sidePoints;
 
