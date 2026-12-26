@@ -26,3 +26,6 @@ Vector3 constructVector3(const Vector3& a, const Vector3& b);
 
 GLdouble randomRange(GLdouble minVal, GLdouble maxVal);
 Vector3 getRandomWaypoint(const Vector3& tankMin, const Vector3& tankMax, GLdouble margin = 0.5);
+
+
+constexpr double PI = 3.14159265358979323846;
