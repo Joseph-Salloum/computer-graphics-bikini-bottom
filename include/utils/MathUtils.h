@@ -8,6 +8,9 @@ struct Vector3 {
         y = 0.0,
         z = 0.0;
 
+    Vector3 copyWithX(GLdouble nx) const;
+    Vector3 copyWithY(GLdouble ny) const;
+    Vector3 copyWithZ(GLdouble nz) const;
     Vector3 operator+(const Vector3& other) const;
     bool operator==(const Vector3& other) const;
     Vector3 operator*(GLdouble scalar) const;

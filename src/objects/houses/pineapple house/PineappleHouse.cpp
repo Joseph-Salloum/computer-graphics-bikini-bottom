@@ -9,8 +9,8 @@ PineappleHouse::PineappleHouse(
     calculateSidePoints();
     ch.loadTextures();
     door.setPosition(0,0,6.1);
-    window.setRotation(0,-30,0);
-    window.setPosition(-3,10.5,4.7);
+    window.setRotation(0,-10,0);
+    window.setPosition(-3.2,10.5,5);
 }
 
 void PineappleHouse::update(double deltaTime)
