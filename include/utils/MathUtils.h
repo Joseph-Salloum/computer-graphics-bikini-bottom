@@ -2,6 +2,8 @@
 
 #include "Gfx.h"
 
+constexpr double PI = 3.14159265358979323846;
+
 struct Vector3 {
     GLdouble 
         x = 0.0,
@@ -31,4 +33,3 @@ GLdouble randomRange(GLdouble minVal, GLdouble maxVal);
 Vector3 getRandomWaypoint(const Vector3& tankMin, const Vector3& tankMax, GLdouble margin = 0.5);
 
 
-constexpr double PI = 3.14159265358979323846;

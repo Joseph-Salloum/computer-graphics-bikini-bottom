@@ -7,7 +7,7 @@ void Helper::drawCircleFacing(Vector3 pivot, float radius, int face){
     glPointSize(5);
     glBegin(GL_POLYGON);
     glNormal3f(0,0,face);
-        for(float i = 0 ; i < 2*M_PI ; i += 2*M_PI/20 ){
+        for(float i = 0 ; i < 2*PI ; i += 2*PI/20 ){
             glVertex3d(radius*cos(i),radius*sin(i),0);
         }
 
@@ -21,7 +21,7 @@ void Helper::drawCircleFanFacing(Vector3 pivot, float radius, float height){
     glBegin(GL_TRIANGLE_FAN);
 
     glVertex3d(0,0,height);
-        for(float i = 0 ; i <= 2*M_PI + 2*M_PI/20 ; i += 2*M_PI/20 ){
+        for(float i = 0 ; i <= 2*PI + 2*PI/20 ; i += 2*PI/20 ){
             glNormal3f(radius*cos(i),radius*sin(i),0);
             glVertex3d(radius*cos(i),radius*sin(i),0);
         }
