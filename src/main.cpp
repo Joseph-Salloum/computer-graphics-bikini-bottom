@@ -15,9 +15,61 @@
 #include "../include/objects/houses/squidward house/SquidwardHouse.h"
 #include "../include/objects/houses/rock house/RockHouse.h"
 #include "../include/objects/krusty krab/KKExterior.h"
+#include "graphics/Camera.h"
 
-void initGL() {
+namespace
+{
+    // GLFW C callbacks don't take member functions, so we point to the active Camera.
+    Camera *g_camera = nullptr;
+    bool g_cursorLocked = true;
 
+    void mouseCallback(GLFWwindow * /*window*/, double xpos, double ypos)
+    {
+        if (g_camera != nullptr && g_cursorLocked)
+        {
+            g_camera->processMouseMove(xpos, ypos);
+        }
+    }
+
+    void keyCallback(GLFWwindow *window, int key, int /*scancode*/, int action, int /*mods*/)
+    {
+        if (action != GLFW_PRESS || g_camera == nullptr)
+        {
+            return;
+        }
+
+        // Switch camera modes with number keys 1..4
+        if (key == GLFW_KEY_1)
+        {
+            g_camera->setMode(CameraMode::FirstPerson);
+        }
+        else if (key == GLFW_KEY_2)
+        {
+            g_camera->setMode(CameraMode::ThirdPerson);
+        }
+        else if (key == GLFW_KEY_3)
+        {
+            g_camera->setMode(CameraMode::FreeRoam);
+        }
+        else if (key == GLFW_KEY_4)
+        {
+            g_camera->setMode(CameraMode::Orbit);
+        }
+        else if (key == GLFW_KEY_TAB)
+        {
+            // Toggle cursor lock so you can free your mouse if needed
+            g_cursorLocked = !g_cursorLocked;
+            glfwSetInputMode(
+                window,
+                GLFW_CURSOR,
+                g_cursorLocked ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
+            g_camera->resetMouse();
+        }
+    }
+}
+
+void initGL()
+{
 }
 
 int main()
@@ -29,11 +81,10 @@ int main()
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 2);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
 
-    GLFWwindow* window = glfwCreateWindow(
-        800, 600,
+    GLFWwindow *window = glfwCreateWindow(
+        1200, 1200,
         "OpenGL Legacy - First Test",
-        nullptr, nullptr
-    );
+        nullptr, nullptr);
 
     if (!window)
     {
@@ -48,10 +99,20 @@ int main()
 
     initGL();
 
+    // --- [POINT 3: Mouse & Key Callbacks] ---
+    Camera camera;
+    camera.setMode(CameraMode::FreeRoam);
+    Vector3 playerPos{0.0, 5.0, -40.0};
+
+    g_camera = &camera;
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    glfwSetCursorPosCallback(window, mouseCallback);
+    glfwSetKeyCallback(window, keyCallback);
+    // --------------------------------------
+
     std::srand(static_cast<unsigned int>(std::time(nullptr)));
 
-    double time = glfwGetTime();
-    double deltaTime;
+    double lastTime = glfwGetTime();
 
     // SquidwardHouse ph(5,8,27);
     // ph.setRotation(0, -20, 0.0);
@@ -71,7 +132,6 @@ int main()
     kk.setPosition(0, -10, -80.0);
     kk.setRotation(-5,-25,0);
     kk.loadTextures();
-    
 
     while (!glfwWindowShouldClose(window))
     {
@@ -80,25 +140,57 @@ int main()
 
         if (height == 0)
             height = 1;
-        
+
         glViewport(0, 0, width, height);
 
         glClearColor(0.06f, 0.07f, 0.12f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+        // --- [POINT 4a: Projection (far plane raised from 100 to 600)] ---
         glMatrixMode(GL_PROJECTION);
         glLoadIdentity();
+        float aspect = static_cast<float>(width) / static_cast<float>(height);
+        gluPerspective(45.0f, aspect, 0.1f, 600.0f);
 
-        float aspect = (float)width / (float)height;
-        gluPerspective(45.0f, aspect, 0.1f, 100.0f);
+        // --- [POINT 4b: DeltaTime + Input + Movement] ---
+        double currentTime = glfwGetTime();
+        double deltaTime = currentTime - lastTime;
+        lastTime = currentTime;
+        if (deltaTime > 0.05)
+        {
+            deltaTime = 0.05; // prevents big jumps after alt-tab
+        }
 
+        double forwardInput = 0.0;
+        double rightInput = 0.0;
+        double upInput = 0.0;
+
+        if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
+            forwardInput += 1.0;
+        if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
+            forwardInput -= 1.0;
+        if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
+            rightInput += 1.0;
+        if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
+            rightInput -= 1.0;
+        if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)
+            upInput += 1.0;
+        if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
+            upInput -= 1.0;
+
+        if (camera.getMode() == CameraMode::FreeRoam)
+        {
+            camera.updateFreeRoam(forwardInput, rightInput, upInput, deltaTime);
+        }
+        else
+        {
+            camera.updatePlayerMovement(playerPos, forwardInput, rightInput, deltaTime);
+        }
+
+        // --- [POINT 4c: View Matrix (Camera) + Objects] ---
         glMatrixMode(GL_MODELVIEW);
         glLoadIdentity();
-
-        double currentTime = glfwGetTime();
-
-        deltaTime = currentTime - time;
-        time = currentTime;
+        camera.applyViewMatrix(playerPos);
 
         glPushMatrix();
         // glRotated(20,1,1,0);
@@ -106,6 +198,7 @@ int main()
         // ph.render();
         // ph1.render();
         // ph2.render();
+        kk.update(deltaTime);
         kk.render();
 
         glPopMatrix();
@@ -114,6 +207,7 @@ int main()
         glfwPollEvents();
     }
 
+    g_camera = nullptr;
     glfwDestroyWindow(window);
     glfwTerminate();
 
