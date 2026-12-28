@@ -68,8 +68,8 @@ int main()
     // ph2.loadTextures();
 
     KrustyKrabExterior kk;
-    kk.setPosition(0, 0, -70.0);
-    kk.setRotation(10,20,0);
+    kk.setPosition(0, -10, -80.0);
+    kk.setRotation(-5,-25,0);
     kk.loadTextures();
     
 
