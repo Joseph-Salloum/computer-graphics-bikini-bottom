@@ -37,6 +37,11 @@ void GameObject::setPosition(double x, double y, double z)
     position = Vector3{x, y, z};
 }
 
+void GameObject::setPosition(Vector3 v)
+{
+    position = v;
+}
+
 void GameObject::translate(double x, double y, double z)
 {
     position = position + Vector3{x, y, z};

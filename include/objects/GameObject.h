@@ -23,6 +23,9 @@ public:
 
     // Position
     void setPosition(double x, double y, double z);
+
+    void setPosition(Vector3 v);
+    
     void translate(double x, double y, double z);
 
     // Rotation in degrees

@@ -2,9 +2,6 @@
 
 #include "objects/GameObject.h"
 #include "utils/Cuboid.h"
-#include <vector>
-#include <utility>
-#pragma once
 
 class Door : public GameObject
 {

@@ -2,16 +2,27 @@
 #pragma once
 
 #include "objects/GameObject.h"
+#include "custom elements/GlassDoor.h"
+#include "custom elements/Shell.h"
+#include "../houses/custom elements/Chimney.h"
 
-class KrustyKrabExterior : public GameObject {
+class KrustyKrabExterior : public GameObject
+{
 private:
-    double width;
-    double depth;
-    double wallHeight;
-    double radius;
-    double sideThickness;
-    double doorWidth;
+    const double width = 24.0;
+    const double depth = 12.0;
+    const double wallHeight = 8.0;
+    const double radius = 6;
+    const double sideThickness = 0.6;
+    const double doorWidth = 5;
+    const double addedWood = 2;
+    const double posterWidth = 2.7;
+    const double posterHeight = 1.3;
+    Vector3 signPos{-11, 20, 12};
     const int POINTS = 10;
+    GlassDoor rightdoor{0, 0, 0}, leftdoor{0, 0, 0};
+    Shell upperShell, lowerShell;
+    Chimney chemney{0,0,1,1};
 
     unsigned int woodTexture;
     unsigned int flagTexture;
@@ -28,17 +39,13 @@ private:
     void renderFrontGlass();
     void renderBackGlass();
     void renderDoors();
-    void renderWoodenFrame();
     void renderFlags();
     void renderPosters();
     void renderShellSign();
+    void renderSurrounding();
 
 public:
-    KrustyKrabExterior(
-        double width = 24.0,
-        double depth = 12.0,
-        double wallHeight = 8.0
-    );
+    KrustyKrabExterior();
 
     void update(double deltaTime) override;
     void loadTextures();
