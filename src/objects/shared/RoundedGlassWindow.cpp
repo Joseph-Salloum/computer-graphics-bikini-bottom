@@ -52,7 +52,7 @@ void RoundGlassWindow::renderModel()
     glDisable(GL_TEXTURE_2D);
 
     renderFrame();
-    renderWindow();
+    renderGlass();
 
     if (textureWasEnabled)
         glEnable(GL_TEXTURE_2D);
@@ -130,7 +130,7 @@ void RoundGlassWindow::renderFrame()
     }
 }
 
-void RoundGlassWindow::renderWindow()
+void RoundGlassWindow::renderGlass()
 {
     const double frontZ = -0.25;
     const double backZ = 0.25;
@@ -138,10 +138,8 @@ void RoundGlassWindow::renderWindow()
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    // Glass color with transparency
     glColor4f(0.55f, 0.8f, 0.9f, 0.35f);
 
-    // Prevent the glass from writing to the depth buffer
     GLboolean depthMask;
     glGetBooleanv(GL_DEPTH_WRITEMASK, &depthMask);
     glDepthMask(GL_FALSE);

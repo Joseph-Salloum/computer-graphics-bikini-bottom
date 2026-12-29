@@ -1,25 +1,27 @@
 #include "objects/shared/WindowFrame.h"
 
-WindowFrame::WindowFrame(double width, double height)
-    : width(width), height(height)
+RectWindow::RectWindow(double width, double height, bool glass)
+    : width(width), height(height), glass(glass)
 {
     calculatePoints();
 }
 
-void WindowFrame::renderModel()
+void RectWindow::renderModel()
 {
     GLboolean oldTexture = glIsEnabled(GL_TEXTURE_2D);
     glDisable(GL_TEXTURE_2D);
 
     renderFrame();
 
+    if(glass)
+        renderGlass();
     if (oldTexture)
         glEnable(GL_TEXTURE_2D);
 
     glColor3f(1.0f, 1.0f, 1.0f);
 }
 
-void WindowFrame::renderFrame()
+void RectWindow::renderFrame()
 {
     glColor3fv(FRAME_COLOR);
 
@@ -43,8 +45,24 @@ void WindowFrame::renderFrame()
         Helper::fillFace({innerFront1, innerFront2, innerBack2, innerBack1});
     }
 }
+void RectWindow::renderGlass()
+{
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-bool WindowFrame::isInside(const std::vector<Vector3>& points) const
+    glColor4f(0.55f, 0.8f, 0.9f, 0.35f);
+
+    GLboolean depthMask;
+    glGetBooleanv(GL_DEPTH_WRITEMASK, &depthMask);
+    glDepthMask(GL_FALSE);
+
+    Helper::fillFace(innerPoints);
+
+    glDepthMask(depthMask);
+    glDisable(GL_BLEND);
+}
+
+bool RectWindow::isInside(const std::vector<Vector3>& points) const
 {
     double left = position.x - (width-2*FRAME_WIDTH) / 2.0;
     double right = position.x + (width-2*FRAME_WIDTH) / 2.0;
@@ -58,7 +76,7 @@ bool WindowFrame::isInside(const std::vector<Vector3>& points) const
     return false;
 }
 
-void WindowFrame::calculatePoints()
+void RectWindow::calculatePoints()
 {
     double half = width / 2.0;
 

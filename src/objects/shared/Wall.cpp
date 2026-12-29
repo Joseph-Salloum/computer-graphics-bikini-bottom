@@ -1,7 +1,7 @@
 #include "objects/shared/Wall.h"
 
 Wall::Wall(double width, double height, double depth,
-           const std::vector<Door>& doors, const std::vector<WindowFrame>& windows,
+           const std::vector<Door>& doors, const std::vector<RectWindow>& windows,
            int xDivide, int yDivide, const Color& color)
     : width(width), height(height), depth(depth),
       doors(doors), windows(windows),
@@ -19,7 +19,7 @@ void Wall::renderModel()
     renderFaces(edgeFaces, EDGE_SHADE);
     for (Door& door : doors)
     door.render();
-    for (WindowFrame& w : windows)
+    for (RectWindow& w : windows)
     w.render();
 
     if (oldTexture)
@@ -30,9 +30,9 @@ void Wall::renderModel()
 
 void Wall::renderFaces(const std::vector<std::vector<Vector3>>& faces, float shade)
 {
-    glColor3f(static_cast<float>(color.r) * shade,
-              static_cast<float>(color.g) * shade,
-              static_cast<float>(color.b) * shade);
+    glColor3f(static_cast<float>(color.r),
+              static_cast<float>(color.g),
+              static_cast<float>(color.b));
 
     for (const std::vector<Vector3>& face : faces)
         Helper::fillFace(face);
@@ -44,7 +44,7 @@ bool Wall::isOpening(std::vector<Vector3> points)
         if (door.isInside(points))
             return true;
 
-    for (WindowFrame& WindowFrame : windows)
+    for (RectWindow& WindowFrame : windows)
         if (WindowFrame.isInside(points))
             return true;
 

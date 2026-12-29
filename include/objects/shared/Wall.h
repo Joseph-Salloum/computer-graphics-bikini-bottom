@@ -13,7 +13,7 @@ private:
     double height;
     double depth;
     std::vector<Door> doors;
-    std::vector<WindowFrame> windows;
+    std::vector<RectWindow> windows;
     int xDivide;
     int yDivide;
     Color color;
@@ -27,7 +27,7 @@ private:
 
 public:
     Wall(double width, double height, double depth,
-         const std::vector<Door>& doors, const std::vector<WindowFrame>& windows,
+         const std::vector<Door>& doors, const std::vector<RectWindow>& windows,
          int xDivide, int yDivide, const Color& color);
 
 protected:

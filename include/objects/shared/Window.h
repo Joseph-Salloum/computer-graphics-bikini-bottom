@@ -26,5 +26,5 @@ private:
 
     void calculateCircles();
     void renderFrame();
-    void renderWindow();
+    void renderGlass();
 };

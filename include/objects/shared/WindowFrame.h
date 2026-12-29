@@ -2,7 +2,7 @@
 
 #include "objects/GameObject.h"
 
-class WindowFrame : public GameObject
+class RectWindow : public GameObject
 {
 private:
     static constexpr float FRAME_COLOR[3] = {0.55f, 0.55f, 0.75f};
@@ -16,15 +16,17 @@ private:
 
     double width;
     double height;
+    bool glass;
 
     std::vector<Vector3> outerPoints;
     std::vector<Vector3> innerPoints;
 
     void renderFrame();
+    void renderGlass();
     void calculatePoints();
 
 public:
-    WindowFrame(double width = DEFAULT_WIDTH, double height = DEFAULT_HEIGHT);
+    RectWindow(double width = DEFAULT_WIDTH, double height = DEFAULT_HEIGHT, bool glass = false);
 
     bool isInside(const std::vector<Vector3>& points) const;
 
