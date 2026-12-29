@@ -1,27 +1,28 @@
-#include "../../../../include/objects/houses/custom elements/Window.h"
+#include "objects/shared/Door.h"
 
-Window::Window(double radius)
+Door::Door(double radius, double height)
     : radius(radius),
-      innerRadius(radius - 0.5)
+      height(height),
+      innerRadius(radius - 0.3)
 {
-    if (radius <= 0.5)
-        throw std::invalid_argument("Invalid window radius");
-
+    if (radius <= 0.5 || height <= radius)
+        throw std::invalid_argument("Invalid door dimensions");
     calculateCircles();
 }
 
-void Window::update(double deltaTime)
+void Door::update(double deltaTime)
 {
-    (void)deltaTime;
 }
 
-void Window::calculateCircles()
+void Door::calculateCircles()
 {
     outerCircle.clear();
     innerCircle.clear();
 
     outerCircle.reserve(NUM_POINTS);
     innerCircle.reserve(NUM_POINTS);
+
+    double centerY = height - radius;
 
     for (int i = 0; i < NUM_POINTS; i++)
     {
@@ -32,47 +33,41 @@ void Window::calculateCircles()
 
         outerCircle.push_back({
             radius * cosA,
-            radius * sinA,
+            centerY + radius * sinA,
             0
         });
 
         innerCircle.push_back({
             innerRadius * cosA,
-            innerRadius * sinA,
+            centerY + innerRadius * sinA,
             0
         });
     }
 }
 
-void Window::renderModel()
+void Door::renderModel()
 {
     GLboolean textureWasEnabled = glIsEnabled(GL_TEXTURE_2D);
-    GLboolean blendWasEnabled = glIsEnabled(GL_BLEND);
-
     glDisable(GL_TEXTURE_2D);
 
     renderFrame();
-    renderWindow();
+    renderDoor();
 
     if (textureWasEnabled)
         glEnable(GL_TEXTURE_2D);
-
-    if (!blendWasEnabled)
-        glDisable(GL_BLEND);
 }
 
-void Window::renderFrame()
+void Door::renderFrame()
 {
-    Color frameColor(0.55f, 0.55f, 0.55f);
+    Color frameColor(0.55f, 0.55f, 0.75f);
 
-    const double frontZ = -0.5;
-    const double backZ = 0.5;
+    const double frontZ = -0.2;
+    const double backZ = 0.2;
 
-    glColor3f(frameColor.r, frameColor.g, frameColor.b);
-
-    for (int i = 0; i < NUM_POINTS; i++)
+    // The semicircular frame
+    for (int i = 0; i < NUM_POINTS / 2; i++)
     {
-        int next = (i + 1) % NUM_POINTS;
+        int next = i + 1;
 
         Vector3 outerFront1 = outerCircle[i];
         Vector3 outerFront2 = outerCircle[next];
@@ -80,16 +75,16 @@ void Window::renderFrame()
         Vector3 innerFront1 = innerCircle[i];
         Vector3 innerFront2 = innerCircle[next];
 
+        outerFront1.z = frontZ;
+        outerFront2.z = frontZ;
+        innerFront1.z = frontZ;
+        innerFront2.z = frontZ;
+
         Vector3 outerBack1 = outerCircle[i];
         Vector3 outerBack2 = outerCircle[next];
 
         Vector3 innerBack1 = innerCircle[i];
         Vector3 innerBack2 = innerCircle[next];
-
-        outerFront1.z = frontZ;
-        outerFront2.z = frontZ;
-        innerFront1.z = frontZ;
-        innerFront2.z = frontZ;
 
         outerBack1.z = backZ;
         outerBack2.z = backZ;
@@ -97,7 +92,9 @@ void Window::renderFrame()
         innerBack2.z = backZ;
 
         // Front surface
-        Helper::fillFace({
+    glColor3f(frameColor.r, frameColor.g, frameColor.b);
+
+    Helper::fillFace({
             outerFront1,
             outerFront2,
             innerFront2,
@@ -128,27 +125,44 @@ void Window::renderFrame()
             innerBack1
         });
     }
+
+    // Two vertical sides of the frame
+    double centerY = height - radius;
+
+    Cuboid leftSide(
+        0.5f,
+        centerY,
+        0.4,
+        {-radius + 0.25, centerY / 2.0, 0}
+    );
+
+    Cuboid rightSide(
+        0.5f,
+        centerY,
+        0.4,
+        {radius - 0.25, centerY / 2.0, 0}
+    );
+
+    leftSide.draw(frameColor);
+    rightSide.draw(frameColor);
 }
 
-void Window::renderWindow()
+void Door::renderDoor()
 {
+    Color doorColor(0.75f, 0.75f, 0.85f);
+
+    double centerY = height - radius;
+
     const double frontZ = -0.25;
     const double backZ = 0.25;
 
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    Vector3 centerFront = {0, centerY, frontZ};
+    Vector3 centerBack = {0, centerY, backZ};
 
-    // Glass color with transparency
-    glColor4f(0.55f, 0.8f, 0.9f, 0.35f);
-
-    // Prevent the glass from writing to the depth buffer
-    GLboolean depthMask;
-    glGetBooleanv(GL_DEPTH_WRITEMASK, &depthMask);
-    glDepthMask(GL_FALSE);
-
-    for (int i = 0; i < NUM_POINTS; i++)
+    // The semicircular upper part of the door
+    for (int i = 0; i < NUM_POINTS / 2; i++)
     {
-        int next = (i + 1) % NUM_POINTS;
+        int next = i + 1;
 
         Vector3 p1Front = innerCircle[i];
         Vector3 p2Front = innerCircle[next];
@@ -162,21 +176,22 @@ void Window::renderWindow()
         p1Back.z = backZ;
         p2Back.z = backZ;
 
-        // Front glass surface
+        glColor3f(doorColor.r,doorColor.g,doorColor.b);
+        // Front semicircle
         Helper::fillFace({
-            {0, 0, frontZ},
+            centerFront,
             p1Front,
             p2Front
         });
 
-        // Back glass surface
+        // Back semicircle
         Helper::fillFace({
-            {0, 0, backZ},
+            centerBack,
             p2Back,
             p1Back
         });
 
-        // Glass thickness
+        // Curved side surface
         Helper::fillFace({
             p1Front,
             p1Back,
@@ -185,38 +200,41 @@ void Window::renderWindow()
         });
     }
 
-    glDepthMask(depthMask);
-    glDisable(GL_BLEND);
+    // The rectangular lower part of the door
+    Cuboid lowerDoor(
+        2.0f * innerRadius,
+        centerY,
+        0.5f,
+        {0, centerY / 2.0, 0}
+    );
+
+    lowerDoor.draw(doorColor);
 }
 
-bool Window::isInside(const std::vector<Vector3>& face) const
+bool Door::isInside(const std::vector<Vector3>& face) const
 {
-    double radians = rotation.y * PI / 180.0;
-
-    double cosA = cos(radians);
-    double sinA = sin(radians);
+    double centerY = height - radius;
 
     for (const Vector3& point : face)
     {
-        // Convert world position to window-relative position
         double dx = point.x - position.x;
         double dy = point.y - position.y;
         double dz = point.z - position.z;
 
-        // Apply the inverse Y rotation
-        double localX = cosA * dx - sinA * dz;
-        double localY = dy;
-        double localZ = sinA * dx + cosA * dz;
-
-        // Check the glass depth
-        if (localZ < -2 || localZ > 2)
+        if (std::abs(dz) > 1.0 || dy < 0.0)
             continue;
 
-        // Check whether the point is inside the circular glass
-        if (localX * localX + localY * localY <=
-            (innerRadius) * (innerRadius))
+        if (dy <= centerY)
         {
-            return true;
+            if (std::abs(dx) <= innerRadius)
+                return true;
+        }
+        else
+        {
+            double fromCenter = dy - centerY;
+
+            if (dx * dx + fromCenter * fromCenter <= innerRadius * innerRadius)
+                return true;
         }
     }
 
