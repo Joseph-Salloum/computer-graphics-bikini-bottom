@@ -40,7 +40,7 @@ private:
     static std::vector<Door> createDoors();
     static std::vector<Table> createTables();
     static std::vector<Chair> createChairs();
-    static std::vector<WindowFrame> createWindows();
+    static std::vector<RectWindow> createWindows();
 
 public:
     KrustyKrabInterior();

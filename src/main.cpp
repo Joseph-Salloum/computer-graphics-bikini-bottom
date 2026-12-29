@@ -14,7 +14,7 @@
 #include "../include/objects/houses/pineapple house/PineappleHouse.h"
 #include "../include/objects/houses/squidward house/SquidwardHouse.h"
 #include "../include/objects/houses/rock house/RockHouse.h"
-#include "../include/objects/krusty krab/KKExterior.h"
+#include "../include/objects/driving school/BoatingSchool.h"
 #include "graphics/Camera.h"
 
 namespace
@@ -128,7 +128,7 @@ int main()
     // ph2.setScale(0.7, 0.7, 0.7);
     // ph2.loadTextures();
 
-    KrustyKrabExterior kk{};
+    BoatingSchool kk{};
     kk.setPosition(0, 0, -10.0);
     kk.setRotation(0,-5,0);
     kk.loadTextures();
@@ -193,12 +193,8 @@ int main()
         camera.applyViewMatrix(playerPos);
 
         glPushMatrix();
-        // glRotated(20,1,1,0);
-        // glTranslated(30,-20,-10);
-        // ph.render();
-        // ph1.render();
-        // ph2.render();
-        kk.update(deltaTime);
+        
+        // kk.update(deltaTime);
         kk.render();
 
         glPopMatrix();
