@@ -1,4 +1,4 @@
-#include "../../../../include/objects/houses/custom elements/Chimney.h"
+#include "objects/shared/Chimney.h"
 
 Chimney::Chimney(
     double radius1,

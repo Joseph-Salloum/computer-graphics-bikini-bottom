@@ -128,9 +128,9 @@ int main()
     // ph2.setScale(0.7, 0.7, 0.7);
     // ph2.loadTextures();
 
-    KrustyKrabExterior kk;
-    kk.setPosition(0, -10, -80.0);
-    kk.setRotation(-5,-25,0);
+    KrustyKrabExterior kk{};
+    kk.setPosition(0, 0, -10.0);
+    kk.setRotation(0,-5,0);
     kk.loadTextures();
 
     while (!glfwWindowShouldClose(window))

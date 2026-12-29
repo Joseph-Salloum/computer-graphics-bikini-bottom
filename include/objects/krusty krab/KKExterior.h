@@ -4,7 +4,8 @@
 #include "objects/GameObject.h"
 #include "custom elements/GlassDoor.h"
 #include "custom elements/Shell.h"
-#include "../houses/custom elements/Chimney.h"
+#include "objects/shared/Chimney.h"
+#include "KKInterior.h"
 
 class KrustyKrabExterior : public GameObject
 {
@@ -23,6 +24,7 @@ private:
     GlassDoor rightdoor{0, 0, 0}, leftdoor{0, 0, 0};
     Shell upperShell, lowerShell;
     Chimney chemney{0,0,1,1};
+    KrustyKrabInterior interior;
 
     unsigned int woodTexture;
     unsigned int flagTexture;

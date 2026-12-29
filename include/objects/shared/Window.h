@@ -2,10 +2,10 @@
 
 #include "objects/GameObject.h"
 
-class Window : public GameObject
+class RoundGlassWindow : public GameObject
 {
 public:
-    explicit Window(double radius);
+    explicit RoundGlassWindow(double radius);
 
     void update(double deltaTime) override;
 

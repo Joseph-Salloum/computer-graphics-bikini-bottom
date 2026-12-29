@@ -1,10 +1,9 @@
-
 #pragma once
 
 #include "objects/GameObject.h"
-#include "../custom elements/Chimney.h"
-#include "../custom elements/Door.h"
-#include "../custom elements/Window.h"
+#include "../../shared/Chimney.h"
+#include "../../shared/Door.h"
+#include "../../shared/Window.h"
 
 class PineappleHouse : public GameObject
 {
@@ -33,7 +32,7 @@ private:
     unsigned int leafTexture = 0;
     Chimney ch = Chimney(0.2,0.3,0.5,1);
     Door door = Door(2,6);
-    Window window = Window(1.5);
+    RoundGlassWindow window = RoundGlassWindow(1.5);
 
     std::vector<Vector3> sidePoints;
 
