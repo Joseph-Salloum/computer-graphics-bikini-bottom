@@ -3,12 +3,6 @@
 #include <GL/glu.h>
 #include <cmath>
 
-namespace
-{
-    constexpr double PI = 3.14159265358979323846;
-    constexpr double DEG2RAD = PI / 180.0;
-}
-
 Camera::Camera()
 {
     updateVectors();

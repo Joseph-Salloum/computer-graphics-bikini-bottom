@@ -1,4 +1,5 @@
 #pragma once
+
 #include "utils/MathUtils.h"
 
 enum class CameraMode

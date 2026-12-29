@@ -3,6 +3,7 @@
 #include "Gfx.h"
 
 constexpr double PI = 3.14159265358979323846;
+constexpr double DEG2RAD = PI / 180.0;
 
 struct Vector3 {
     GLdouble 
