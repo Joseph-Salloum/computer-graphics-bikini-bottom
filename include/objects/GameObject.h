@@ -3,11 +3,13 @@
 
 #include <vector>
 #include <GL/gl.h>
+#include <memory>
 #include "utils/MathUtils.h"
 #include "../utils/Gfx.h"
 #include "../utils/Helper.h"
 #include "../utils/Texture.h"
 #include "../utils/Color.h"
+#include "physics/Collider.h"
 
 class GameObject
 {
@@ -45,6 +47,13 @@ public:
     double getY() const;
     double getZ() const;
 
+    void setCollider(std::unique_ptr<Collider> collider);
+
+    Collider* getCollider();
+    const Collider* getCollider() const;
+
+    ColliderTransform getColliderTransform() const;
+
 protected:
     // Implemented by each derived game object.
     virtual void renderModel() = 0;
@@ -52,4 +61,7 @@ protected:
     Vector3 position;
     Vector3 rotation;
     Vector3 scale;
+
+private:
+    std::unique_ptr<Collider> collider;
 };
