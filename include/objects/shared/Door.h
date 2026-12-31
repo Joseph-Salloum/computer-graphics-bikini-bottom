@@ -6,7 +6,8 @@
 class Door : public GameObject
 {
 public:
-    Door(double radius, double height);
+    Door(double radius, double height,
+         double thickness = 0.5, double depth = 0.4);
 
     void update(double deltaTime) override;
     bool isInside(const std::vector<Vector3>& face) const;
@@ -20,6 +21,8 @@ private:
 
     double radius;
     double height;
+    double thickness;
+    double depth;
     double innerRadius;
 
     std::vector<Vector3> outerCircle;

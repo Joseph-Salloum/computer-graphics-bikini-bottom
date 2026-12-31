@@ -14,7 +14,7 @@
 #include "../include/objects/houses/pineapple house/PineappleHouse.h"
 #include "../include/objects/houses/squidward house/SquidwardHouse.h"
 #include "../include/objects/houses/rock house/RockHouse.h"
-#include "../include/objects/driving school/BoatingSchool.h"
+#include "../include/objects/port/WoodenRoad.h"
 #include "graphics/Camera.h"
 
 namespace
@@ -102,7 +102,7 @@ int main()
     // --- [POINT 3: Mouse & Key Callbacks] ---
     Camera camera;
     camera.setMode(CameraMode::FreeRoam);
-    Vector3 playerPos{0.0, 5.0, -40.0};
+    Vector3 playerPos{0.0, 5.0, -0.0};
 
     g_camera = &camera;
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
@@ -128,9 +128,9 @@ int main()
     // ph2.setScale(0.7, 0.7, 0.7);
     // ph2.loadTextures();
 
-    BoatingSchool kk{};
-    kk.setPosition(0, 0, -10.0);
-    kk.setRotation(0,-5,0);
+    WoodenRoad kk{};
+    kk.setPosition(0, 8, 15.0);
+    kk.setRotation(0,-50,0);
     kk.loadTextures();
 
     while (!glfwWindowShouldClose(window))

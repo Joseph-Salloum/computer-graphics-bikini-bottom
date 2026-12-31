@@ -7,7 +7,7 @@ BoatingSchoolFence::BoatingSchoolFence()
 
 void BoatingSchoolFence::loadTextures()
 {
-    signTexture_ = LoadTexture("assets/textures/BSsign.png");
+    signTexture_ = LoadTexture("assets/textures/driving school/BSsign.png");
 }
 
 void BoatingSchoolFence::renderModel()
