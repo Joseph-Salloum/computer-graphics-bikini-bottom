@@ -43,15 +43,15 @@ void Cylinder::calculateRings()
 
 void Cylinder::renderModel()
 {
-    GLboolean textureWasEnabled = glIsEnabled(GL_TEXTURE_2D);
-    glDisable(GL_TEXTURE_2D);
+    GLboolean textureWasDisbled = glIsEnabled(GL_TEXTURE_2D);
+    glEnable(GL_TEXTURE_2D);
 
     renderSide();
     renderFace(true);
     renderFace(false);
 
-    if (textureWasEnabled)
-        glEnable(GL_TEXTURE_2D);
+    if (textureWasDisbled)
+        glDisable(GL_TEXTURE_2D);
 
     glColor3f(1.0f, 1.0f, 1.0f);
 }
@@ -95,8 +95,8 @@ void Cylinder::renderFace(bool top)
 
     Vector3 center = top ? Vector3{0.0, height, 0.0} : Vector3{0.0, 0.0, 0.0};
 
-    glBindTexture(GL_TEXTURE_2D, faceTexture);
     glEnable(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, faceTexture);
 
     for (int i = 0; i < numPoints; i++)
     {

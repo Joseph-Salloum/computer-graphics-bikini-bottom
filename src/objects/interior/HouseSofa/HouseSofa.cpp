@@ -4,7 +4,7 @@ HouseSofa::HouseSofa()
     : backLeft(0.2, 2, 12),
       backMiddle(0.2, 2, 12),
       backRight(0.2, 2, 12),
-      seat(2, 0.3f, 1.2f, {0.0f, 0.15, 0.0f})
+      seat(2, 0.3f, 1.2f, Vector3{0.0f, 0.15, 0.0f})
 {
     backLeft.setRotation(0, 0, 90);
     backLeft.setPosition(1, 0.5, -0.5);
@@ -19,10 +19,10 @@ HouseSofa::HouseSofa()
 
 void HouseSofa::loadTextures()
 {
-    seatTexture = LoadTexture("assets/textures/interior/sofa seat.jpeg");
+    seatTexture = LoadTexture("assets/textures/sofa seat.jpeg");
 
-    unsigned int backTexture = LoadTexture("assets/textures/interior/sofaback.jpg");
-    unsigned int backFace = LoadTexture("assets/textures/interior/sofaback.jpg");
+    unsigned int backTexture = LoadTexture("assets/textures/sofa back.jpeg");
+    unsigned int backFace = LoadTexture("assets/textures/sofa back.jpeg");
 
     backLeft.passtexture(backTexture, backFace);
     backMiddle.passtexture(backTexture, backFace);
@@ -39,5 +39,5 @@ void HouseSofa::renderModel()
     backLeft.render();
     backMiddle.render();
     backRight.render();
-    seat.draw(seatTexture);
+    seat.render();
 }

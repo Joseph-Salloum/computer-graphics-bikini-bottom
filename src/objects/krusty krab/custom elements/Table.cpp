@@ -1,28 +1,39 @@
 #include "../../../../include/objects/krusty krab/custom elements/Table.h"
 
-Table::Table()
+Table::Table(bool withUmbrella)
+    : withUmbrella(withUmbrella),
+      woodTexture(0),
+      umbrellaTexture(0)
 {
     calculatePoints();
-}
-
-void Table::update(double deltaTime)
-{
-    (void)deltaTime;
 }
 
 void Table::loadTextures()
 {
     woodTexture = LoadTexture("assets/textures/wood 3.jpg");
+
+    if (withUmbrella)
+        umbrellaTexture = LoadTexture("assets/textures/kk/umbrella.jpeg");
 }
+
+void Table::update(double deltaTime)
+{
+}
+
 
 void Table::renderModel()
 {
-
     glPushMatrix();
-    glTranslated(0,LEG_HEIGHT,0);
+
+    glTranslated(0, LEG_HEIGHT, 0);
+
     renderTop();
     renderSides();
     renderLeg();
+
+    if (withUmbrella)
+        renderUmbrella();
+
     glPopMatrix();
 }
 
@@ -46,6 +57,37 @@ void Table::calculatePoints()
         topPoints.push_back({x, HEIGHT, z});
         bottomPoints.push_back({x, 0.0, z});
     }
+    umbrellaOuterPoints.clear();
+umbrellaMiddlePoints.clear();
+umbrellaInnerPoints.clear();
+
+for (int i = 0; i < UMBRELLA_SEGMENTS; i++)
+{
+    double angle = 2.0 * PI * i / UMBRELLA_SEGMENTS;
+
+    double x = std::cos(angle);
+    double z = std::sin(angle);
+
+    double scallop = 0.12 * std::cos(angle * 8.0);
+
+    umbrellaInnerPoints.push_back({
+        UMBRELLA_INNER_RADIUS * x,
+        HEIGHT + UMBRELLA_HEIGHT - 0.25,
+        UMBRELLA_INNER_RADIUS * z
+    });
+
+    umbrellaMiddlePoints.push_back({
+        UMBRELLA_MID_RADIUS * x,
+        HEIGHT + UMBRELLA_HEIGHT - 1.2,
+        UMBRELLA_MID_RADIUS * z
+    });
+
+    umbrellaOuterPoints.push_back({
+        UMBRELLA_RADIUS * x,
+        HEIGHT + UMBRELLA_HEIGHT - 2.5 + scallop,
+        UMBRELLA_RADIUS * z
+    });
+}
 }
 
 void Table::renderTop()
@@ -152,4 +194,100 @@ void Table::renderLeg()
         glEnable(GL_TEXTURE_2D);
 
     glColor3f(1.0f, 1.0f, 1.0f);
+}
+
+void Table::renderUmbrella()
+{
+    renderUmbrellaPole();
+    renderUmbrellaCanopy();
+}
+void Table::renderUmbrellaPole()
+{
+    double half = 0.12;
+    double bottomY = HEIGHT;
+    double topY = HEIGHT + UMBRELLA_HEIGHT;
+
+    Vector3 blf = {-half, bottomY, half};
+    Vector3 brf = {half, bottomY, half};
+    Vector3 blb = {-half, bottomY, -half};
+    Vector3 brb = {half, bottomY, -half};
+
+    Vector3 tlf = {-half, topY, half};
+    Vector3 trf = {half, topY, half};
+    Vector3 tlb = {-half, topY, -half};
+    Vector3 trb = {half, topY, -half};
+
+    GLboolean oldTexture = glIsEnabled(GL_TEXTURE_2D);
+
+    glDisable(GL_TEXTURE_2D);
+    glColor3f(0.45f, 0.25f, 0.12f);
+
+    Helper::fillFace({blf, brf, trf, tlf});
+    Helper::fillFace({brb, blb, tlb, trb});
+    Helper::fillFace({blb, blf, tlf, tlb});
+    Helper::fillFace({brf, brb, trb, trf});
+
+    if (oldTexture)
+        glEnable(GL_TEXTURE_2D);
+
+    glColor3f(1.0f, 1.0f, 1.0f);
+}
+void Table::renderUmbrellaCanopy()
+{
+    double apexY = HEIGHT + UMBRELLA_HEIGHT;
+
+    Vector3 apex = {0.0, apexY, 0.0};
+
+    auto getUV = [](const Vector3& point) {
+        return std::pair<float, float>{
+            static_cast<float>(
+                (point.x + UMBRELLA_RADIUS) / (2.0 * UMBRELLA_RADIUS)
+            ),
+            static_cast<float>(
+                (point.z + UMBRELLA_RADIUS) / (2.0 * UMBRELLA_RADIUS)
+            )
+        };
+    };
+
+    for (int i = 0; i < UMBRELLA_SEGMENTS; i++)
+    {
+        int next = (i + 1) % UMBRELLA_SEGMENTS;
+
+        const Vector3& innerA = umbrellaInnerPoints[i];
+        const Vector3& innerB = umbrellaInnerPoints[next];
+
+        const Vector3& middleA = umbrellaMiddlePoints[i];
+        const Vector3& middleB = umbrellaMiddlePoints[next];
+
+        const Vector3& outerA = umbrellaOuterPoints[i];
+        const Vector3& outerB = umbrellaOuterPoints[next];
+
+        Helper::fillFace(
+            {apex, innerA, innerB},
+            {getUV(apex), getUV(innerA), getUV(innerB)},
+            umbrellaTexture
+        );
+
+        Helper::fillFace(
+            {innerA, middleA, middleB, innerB},
+            {
+                getUV(innerA),
+                getUV(middleA),
+                getUV(middleB),
+                getUV(innerB)
+            },
+            umbrellaTexture
+        );
+
+        Helper::fillFace(
+            {middleA, outerA, outerB, middleB},
+            {
+                getUV(middleA),
+                getUV(outerA),
+                getUV(outerB),
+                getUV(middleB)
+            },
+            umbrellaTexture
+        );
+    }
 }

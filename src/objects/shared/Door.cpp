@@ -136,18 +136,20 @@ void Door::renderFrame()
         0.5f,
         centerY,
         static_cast<float>(depth),
-        {-radius + 0.25, centerY / 2.0, 0}
+        Vector3{-radius + 0.25, centerY / 2.0, 0},
+        frameColor
     );
 
     Cuboid rightSide(
         0.5f,
         centerY,
         static_cast<float>(depth),
-        {radius - 0.25, centerY / 2.0, 0}
+        Vector3{radius - 0.25, centerY / 2.0, 0},
+        frameColor
     );
 
-    leftSide.draw(frameColor);
-    rightSide.draw(frameColor);
+    leftSide.render();
+    rightSide.render();
 }
 
 void Door::renderDoor()
@@ -208,10 +210,11 @@ void Door::renderDoor()
         2.0f * innerRadius,
         centerY,
         static_cast<float>(thickness),
-        {0, centerY / 2.0, 0}
+        Vector3{0, centerY / 2.0, 0},
+        doorColor
     );
 
-    lowerDoor.draw(doorColor);
+    lowerDoor.render();
 }
 
 bool Door::isInside(const std::vector<Vector3>& face) const

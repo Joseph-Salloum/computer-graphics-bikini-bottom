@@ -14,7 +14,7 @@
 #include "../include/objects/houses/pineapple house/PineappleHouse.h"
 #include "../include/objects/houses/squidward house/SquidwardHouse.h"
 #include "../include/objects/houses/rock house/RockHouse.h"
-#include "../include/objects/driving school/BoatingSchool.h"
+#include "../include/objects/port/WoodenRoad.h"
 #include "graphics/Camera.h"
 
 namespace
@@ -128,7 +128,7 @@ int main()
     // ph2.setScale(0.7, 0.7, 0.7);
     // ph2.loadTextures();
 
-    PineappleHouse kk{};
+    WoodenRoad kk{};
     kk.setPosition(0, 8, 15.0);
     kk.setRotation(0,-50,0);
     kk.loadTextures();

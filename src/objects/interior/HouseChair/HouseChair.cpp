@@ -1,7 +1,7 @@
 #include "objects/interior/HouseChair/HouseChair.h"
 
 HouseChair::HouseChair()
-    : back(0.8f, 1, 0.2f, {0.0f, 0.6f, -0.35f}),
+    : back(0.8f, 1, 0.2f, Vector3{0.0f, 0.6f, -0.35f}),
       seat(0.45, 0.16, 24),
       leftArm(0.08, 0.6, 24),
       rightArm(0.08, 0.6, 24)
@@ -17,10 +17,10 @@ HouseChair::HouseChair()
 
 void HouseChair::loadTextures()
 {
-    backTexture = LoadTexture("assets/textures/interior/chair back face.jpeg");
-    seatTexture = LoadTexture("assets/textures/interior/chair seat face.jpeg");
-    seatsidesTexture = LoadTexture("assets/textures/interior/chair seat side.png");
-    armTexture = LoadTexture("assets/textures/interior/chair back face.jpeg");
+    backTexture = LoadTexture("assets/textures/chair back.jpeg");
+    seatTexture = LoadTexture("assets/textures/chair seat face.jpeg");
+    seatsidesTexture = LoadTexture("assets/textures/chair seat sides.jpeg");
+    armTexture = LoadTexture("assets/textures/chair seat sides.jpeg");
 
     seat.passtexture(seatsidesTexture, seatTexture);
     leftArm.passtexture(armTexture, armTexture);
@@ -34,7 +34,8 @@ void HouseChair::update(double deltaTime)
 
 void HouseChair::renderModel()
 {
-    back.draw(backTexture);
+    back.passtexture(backTexture);
+    back.render();
     seat.render();
     leftArm.render();
     rightArm.render();
