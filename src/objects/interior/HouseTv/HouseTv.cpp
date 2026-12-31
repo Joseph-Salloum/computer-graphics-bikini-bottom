@@ -18,11 +18,23 @@ void HouseTv::loadTextures()
 
 void HouseTv::renderModel()
 {
+    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_LIGHTING_BIT | GL_TEXTURE_BIT);
+
+    glDisable(GL_TEXTURE_2D);
+
+    glColor3f(1.0f, 1.0f, 1.0f);
+
     renderStand();
     renderNeck();
     renderBody();
+    renderSideExtensions();
     renderScreen();
+    renderButtons();
     renderAntennas();
+
+    glColor3f(1.0f, 1.0f, 1.0f);
+
+    glPopAttrib();
 }
 
 void HouseTv::calculateBodyPoints()
@@ -156,7 +168,7 @@ void HouseTv::renderScreen()
     double frameZ = BODY_FRONT_Z + SCREEN_FRAME_DEPTH;
     double screenZ = frameZ + 0.035;
 
-    glColor3f(1, 0, 0);
+    glColor3f(SCREEN_R,SCREEN_G,SCREEN_B);
 
     for (size_t i = 0; i < screenOuterPoints.size(); ++i)
     {
@@ -207,7 +219,7 @@ void HouseTv::renderStand()
         back.push_back({point.x, point.y, STAND_BACK_Z});
     }
 
-    glColor3f(0,0,1);
+    glColor3f(FRAME_R,FRAME_G,FRAME_B);
 
     Helper::fillFace(front);
     Helper::fillFace(back);
@@ -238,7 +250,7 @@ void HouseTv::renderNeck()
 
 void HouseTv::renderAntennas()
 {
-    glColor3f(0.55f, 0.40f, 0.28f);
+    glColor3f(BUTTON_R,BUTTON_G,BUTTON_B);
 
     double leftAngle = ANTENNA_ANGLE_LEFT * PI / 180.0;
     double rightAngle = ANTENNA_ANGLE_RIGHT * PI / 180.0;

@@ -70,21 +70,21 @@ private:
     static constexpr double BUTTON_Y = 1.55;
 
     // Colors
-    static constexpr float BODY_R = 0.92f;
-    static constexpr float BODY_G = 0.95f;
-    static constexpr float BODY_B = 0.99f;
+    static constexpr float BODY_R = 0.28f;
+    static constexpr float BODY_G = 0.22f;
+    static constexpr float BODY_B = 0.08f;
 
-    static constexpr float FRAME_R = 0.70f;
-    static constexpr float FRAME_G = 0.75f;
-    static constexpr float FRAME_B = 0.62f;
+    static constexpr float FRAME_R = 0.20f;
+    static constexpr float FRAME_G = 0.15f;
+    static constexpr float FRAME_B = 0.04f;
 
-    static constexpr float SCREEN_R = 0.55f;
-    static constexpr float SCREEN_G = 0.55f;
-    static constexpr float SCREEN_B = 0.59f;
+    static constexpr float SCREEN_R = 0.25f;
+    static constexpr float SCREEN_G = 0.45f;
+    static constexpr float SCREEN_B = 0.49f;
 
-    static constexpr float BUTTON_R = 0.98f;
-    static constexpr float BUTTON_G = 0.90f;
-    static constexpr float BUTTON_B = 0.94f;
+    static constexpr float BUTTON_R = 0.18f;
+    static constexpr float BUTTON_G = 0.10f;
+    static constexpr float BUTTON_B = 0.02f;
 
     std::vector<Vector3> bodyPoints;
     std::vector<Vector3> standPoints;

@@ -34,7 +34,7 @@ private:
     Chimney chemny = Chimney(0.2,0.3,0.5,1);
     Door door = Door(1.7,5,0.5,1.3);
     RoundGlassWindow window = RoundGlassWindow(1.5);
-    Interior interior;
+    Interior interior{door};
 
     std::vector<Vector3> sidePoints;
 
