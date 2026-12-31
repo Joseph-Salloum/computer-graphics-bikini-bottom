@@ -68,8 +68,8 @@ void Cylinder::renderSide()
     {
         int next = (i + 1) % numPoints;
 
-        float u1 = static_cast<float>(i) / numPoints;
-        float u2 = static_cast<float>(next) / numPoints;
+        float u1 = static_cast<float>(i) / (numPoints)+0.08;
+        float u2 = static_cast<float>(i+1) / (numPoints)+0.08;
 
         std::vector<Vector3> face = {
             bottomRing[i],

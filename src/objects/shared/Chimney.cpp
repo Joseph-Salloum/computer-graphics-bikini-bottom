@@ -17,7 +17,7 @@ void Chimney::update(double deltaTime)
 
 void Chimney::loadTextures()
 {
-    chimneyTexture = LoadTexture("assets/textures/glass.jpg");
+    chimneyTexture = LoadTexture("assets/textures/shared/glass.jpg");
 }
 
 void Chimney::createCircle(

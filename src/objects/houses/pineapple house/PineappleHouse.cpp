@@ -7,7 +7,7 @@ PineappleHouse::PineappleHouse(
       numOfAngles(std::max(3, numOfAngles))
 {
     calculateSidePoints();
-    door.setPosition(0,0,6.3);
+    door.setPosition(0,0,5.5);
     window.setRotation(-10,-23,0);
     window.setPosition(-3.2,10.5,4.7);
 }
@@ -18,8 +18,8 @@ void PineappleHouse::update(double deltaTime)
 
 void PineappleHouse::loadTextures()
 {
-    pineappleTexture = LoadTexture("assets/textures/fishbody.jpeg");
-    leafTexture = LoadTexture("assets/textures/leaf 3.jpg");
+    pineappleTexture = LoadTexture("assets/textures/houses/fishbody.jpeg");
+    leafTexture = LoadTexture("assets/textures/houses/leaf 3.jpg");
     chemny.loadTextures();
     interior.loadTextures();
 }

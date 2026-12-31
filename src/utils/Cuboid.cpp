@@ -6,10 +6,10 @@ namespace {
 
     UV createUV(float width, float height) {
         return {
-            {0.0f, 0.0f},
-            {width, 0.0f},
-            {width, height},
-            {0.0f, height}
+            {0.0f, 1},
+            {1, 1},
+            {1, 0},
+            {0.0f, 0}
         };
     }
 
@@ -139,14 +139,17 @@ void Cuboid::draw(unsigned int texture) const {
         {{x0, y0, z0}, {x1, y0, z0}, {x1, y0, z1}, {x0, y0, z1}}
     };
 
-    // UV coordinates repeat according to the actual face dimensions.
+    float frontMax = std::max(width, height);
+    float sideMax = std::max(depth, height);
+    float topMax = std::max(width, depth);
+
     std::vector<UV> textureCoords = {
-        createUV(1/height, 1/width), // Front
-        createUV(1/height, 1/width), // Back
-        createUV(1/height, 1/depth), // Left
-        createUV(1/height, 1/depth), // Right
-        createUV(1/depth, 1/width),  // Top
-        createUV(1/depth, 1/width)   // Bottom
+        createUV(width / frontMax, height / frontMax), // Front
+        createUV(width / frontMax, height / frontMax), // Back
+        createUV(depth / sideMax, height / sideMax),   // Left
+        createUV(depth / sideMax, height / sideMax),   // Right
+        createUV(width / topMax, depth / topMax),      // Top
+        createUV(width / topMax, depth / topMax)       // Bottom
     };
 
     glPushAttrib(GL_ENABLE_BIT | GL_TEXTURE_BIT | GL_CURRENT_BIT);

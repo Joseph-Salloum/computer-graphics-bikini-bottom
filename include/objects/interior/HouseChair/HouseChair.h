@@ -23,4 +23,5 @@ private:
     unsigned int backTexture = 0;
     unsigned int seatTexture = 0;
     unsigned int armTexture = 0;
+    unsigned int seatsidesTexture = 0;
 };

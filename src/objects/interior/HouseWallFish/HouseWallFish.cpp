@@ -11,7 +11,7 @@ void HouseWallFish::update(double deltaTime)
 
 void HouseWallFish::loadTextures()
 {
-    fishTexture = LoadTexture("assets/textures/fish.png");
+    fishTexture = LoadTexture("assets/textures/interior/fish.png");
 }
 
 void HouseWallFish::renderModel()

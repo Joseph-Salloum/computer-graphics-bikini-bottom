@@ -13,7 +13,6 @@ void HouseTv::update(double deltaTime)
 
 void HouseTv::loadTextures()
 {
-    tvTexture = LoadTexture("assets/textures/wood 1.png");
 }
 
 void HouseTv::renderModel()

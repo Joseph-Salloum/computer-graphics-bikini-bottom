@@ -32,7 +32,7 @@ private:
     unsigned int pineappleTexture = 0;
     unsigned int leafTexture = 0;
     Chimney chemny = Chimney(0.2,0.3,0.5,1);
-    Door door = Door(1.7,5,0.5,1.3);
+    Door door = Door(1.7,5,0.5,2.6);
     RoundGlassWindow window = RoundGlassWindow(1.5);
     Interior interior{door};
 

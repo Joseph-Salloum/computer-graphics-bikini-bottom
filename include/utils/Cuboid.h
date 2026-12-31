@@ -31,6 +31,5 @@ public:
     void draw() const;
     void draw(const Color &color) const;
     void draw(unsigned int woodTexture) const;
-    // void draw(unsigned int woodTexture, float scale) const;
     void drawSkybox(unsigned int front, unsigned int back, unsigned int left, unsigned int right, unsigned int top, unsigned int bottom) const;
 };

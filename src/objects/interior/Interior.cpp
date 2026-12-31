@@ -9,7 +9,6 @@ Interior::Interior(Door& doorRef)
       roomTopY(0.0)
 {
     sofa.setPosition(1.0, 0.0, -3);
-    // sofa.setRotation(0,-10,0);
     sofa.setScale(0.9,0.9,0.9);
 
     chair1.setPosition(-2, 0.0, -2.5);
@@ -38,8 +37,8 @@ void Interior::loadTextures()
     chair2.loadTextures();
     tv.loadTextures();
     wallFish.loadTextures();
-    wallTexture = LoadTexture("assets/textures/phwall.jpeg");
-    ceilingTexture = LoadTexture("assets/textures/phceiling.jpeg");
+    wallTexture = LoadTexture("assets/textures/interior/phwall.jpeg");
+    ceilingTexture = LoadTexture("assets/textures/interior/phceiling.jpeg");
 }
 
 void Interior::update(double deltaTime)

@@ -224,7 +224,7 @@ bool Door::isInside(const std::vector<Vector3>& face) const
         double dy = point.y - position.y;
         double dz = point.z - position.z;
 
-        if (std::abs(dz) > 1.0 || dy < 0.0)
+        if (std::abs(dz) > depth + 1.0 || dy < 0.0)
             continue;
 
         if (dy <= centerY)
