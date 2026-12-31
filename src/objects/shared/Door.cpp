@@ -1,9 +1,12 @@
 #include "objects/shared/Door.h"
 
-Door::Door(double radius, double height)
+Door::Door(double radius, double height,
+           double thickness, double depth)
     : radius(radius),
       height(height),
-      innerRadius(radius - 0.3)
+      thickness(thickness),
+      depth(depth),
+      innerRadius(radius - thickness)
 {
     if (radius <= 0.5 || height <= radius)
         throw std::invalid_argument("Invalid door dimensions");
@@ -61,8 +64,8 @@ void Door::renderFrame()
 {
     Color frameColor(0.55f, 0.55f, 0.75f);
 
-    const double frontZ = -0.2;
-    const double backZ = 0.2;
+    const double frontZ = -depth / 2.0;
+    const double backZ = depth / 2.0;
 
     // The semicircular frame
     for (int i = 0; i < NUM_POINTS / 2; i++)
@@ -132,14 +135,14 @@ void Door::renderFrame()
     Cuboid leftSide(
         0.5f,
         centerY,
-        0.4,
+        static_cast<float>(depth),
         {-radius + 0.25, centerY / 2.0, 0}
     );
 
     Cuboid rightSide(
         0.5f,
         centerY,
-        0.4,
+        static_cast<float>(depth),
         {radius - 0.25, centerY / 2.0, 0}
     );
 
@@ -153,8 +156,8 @@ void Door::renderDoor()
 
     double centerY = height - radius;
 
-    const double frontZ = -0.25;
-    const double backZ = 0.25;
+    const double frontZ = -thickness / 2.0;
+    const double backZ = thickness / 2.0;
 
     Vector3 centerFront = {0, centerY, frontZ};
     Vector3 centerBack = {0, centerY, backZ};
@@ -204,7 +207,7 @@ void Door::renderDoor()
     Cuboid lowerDoor(
         2.0f * innerRadius,
         centerY,
-        0.5f,
+        static_cast<float>(thickness),
         {0, centerY / 2.0, 0}
     );
 

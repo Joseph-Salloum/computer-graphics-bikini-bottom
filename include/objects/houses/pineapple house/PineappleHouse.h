@@ -4,6 +4,7 @@
 #include "../../shared/Chimney.h"
 #include "../../shared/Door.h"
 #include "../../shared/Window.h"
+#include "objects/interior/Interior.h"
 
 class PineappleHouse : public GameObject
 {
@@ -30,14 +31,15 @@ private:
     int numOfAngles;
     unsigned int pineappleTexture = 0;
     unsigned int leafTexture = 0;
-    Chimney ch = Chimney(0.2,0.3,0.5,1);
-    Door door = Door(2,6);
+    Chimney chemny = Chimney(0.2,0.3,0.5,1);
+    Door door = Door(1.7,5,0.5,1.3);
     RoundGlassWindow window = RoundGlassWindow(1.5);
+    Interior interior;
 
     std::vector<Vector3> sidePoints;
 
-    static constexpr double X_MIN = 0.1;
-    static constexpr double X_MAX = 19.278973;
+    static constexpr double X_MIN = 2;
+    static constexpr double X_MAX = 21.278973;
 
     double interpolation(double x) const;
 

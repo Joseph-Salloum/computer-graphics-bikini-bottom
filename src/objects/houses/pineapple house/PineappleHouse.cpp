@@ -7,10 +7,9 @@ PineappleHouse::PineappleHouse(
       numOfAngles(std::max(3, numOfAngles))
 {
     calculateSidePoints();
-    ch.loadTextures();
-    door.setPosition(0,0,6.1);
-    window.setRotation(0,-10,0);
-    window.setPosition(-3.2,10.5,5);
+    door.setPosition(0,0,6.3);
+    window.setRotation(-10,-23,0);
+    window.setPosition(-3.2,10.5,4.7);
 }
 
 void PineappleHouse::update(double deltaTime)
@@ -21,11 +20,13 @@ void PineappleHouse::loadTextures()
 {
     pineappleTexture = LoadTexture("assets/textures/fishbody.jpeg");
     leafTexture = LoadTexture("assets/textures/leaf 3.jpg");
+    chemny.loadTextures();
+    interior.loadTextures();
 }
 
 double PineappleHouse::interpolation(double x) const
 {
-    return -0.0000018341421566 * std::pow(x, 6) + 0.0000846264929389 * std::pow(x, 5) - 0.0016261158987924 * std::pow(x, 4) + 0.0189642417246160 * std::pow(x, 3) - 0.17921739930900 * std::pow(x, 2) + 1.0505968848637 * x + 4.1;
+    return -0.000001800341421566 * std::pow(x, 6) + 0.0000847264929389 * std::pow(x, 5) - 0.0016251158987924 * std::pow(x, 4) + 0.0189642417246160 * std::pow(x, 3) - 0.17921739930900 * std::pow(x, 2) + 1.0605968848637 * x + 4.3;
 }
 
 void PineappleHouse::calculateSidePoints()
@@ -64,7 +65,7 @@ void PineappleHouse::renderModel()
     renderBody();
 
     glPushMatrix();
-    glTranslated(0, 18, 0);
+    glTranslated(0, 16, 0);
     renderLeaves();
     glPopMatrix();
 
@@ -73,6 +74,7 @@ void PineappleHouse::renderModel()
     renderChimney();
     glPopMatrix();
 
+    interior.render();
     renderDoor();
     renderWindow();
 }
@@ -168,8 +170,8 @@ void PineappleHouse::renderLeaf(double leafRotation, double leafScale, double xm
 }
 
 void PineappleHouse::renderChimney(){
-    ch.setScale(0.6,1,1);
-    ch.render();
+    chemny.setScale(0.6,1,1);
+    chemny.render();
 }
 
 void PineappleHouse::renderDoor()
