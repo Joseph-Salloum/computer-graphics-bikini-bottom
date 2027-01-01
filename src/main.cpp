@@ -11,14 +11,8 @@
 #include <ctime>
 #include <GL/glu.h>
 #include "objects/TestObject.h"
-#include "../include/objects/houses/pineapple house/PineappleHouse.h"
-#include "../include/objects/houses/squidward house/SquidwardHouse.h"
-#include "../include/objects/houses/rock house/RockHouse.h"
-#include "../include/objects/rocket station/custom elements/LaunchPad.h"
-#include "../include/objects/rocket station/custom elements/LaunchTower.h"
-#include "../include/objects/rocket station/custom elements/Rocket.h"
-#include "../include/objects/rocket station/custom elements/LaunchTowerArm.h"
 #include "graphics/Camera.h"
+#include "objects/City.h"
 
 namespace
 {
@@ -131,26 +125,8 @@ int main()
     // ph2.setScale(0.7, 0.7, 0.7);
     // ph2.loadTextures();
 
-LaunchPad pad{10.0, 2.0};
-LaunchTower tower{14.0, 5, 2.0, 3.2};
-Rocket rocket{16.0, 1.5};
-
-LaunchTowerArm lowerLeft{2.5, 1.6, 1};
-LaunchTowerArm lowerRight{2.5, 1.6, -1};
-LaunchTowerArm upperLeft{2.5, 1.6, 1};
-LaunchTowerArm upperRight{2.5, 1.6, -1};
-
-tower.setPosition({-3.5, 2.0, 0.0});
-rocket.setPosition({0.0, 2.0, 0.0});
-
-double lowerY = 2.0 + 0.60 * 14.0;
-double upperY = 2.0 + 0.70 * 14.0;
-
-lowerLeft.setPosition({-2.5, lowerY, 0.0});
-lowerRight.setPosition({-2.5, lowerY, 0.0});
-upperLeft.setPosition({-2.5, upperY, 0.0});
-upperRight.setPosition({-2.5, upperY, 0.0});
-    rocket.loadTextures();
+City city;
+    city.loadTextures();
 
     while (!glfwWindowShouldClose(window))
     {
@@ -213,14 +189,7 @@ upperRight.setPosition({-2.5, upperY, 0.0});
 
         glPushMatrix();
         
-        // kk.update(deltaTime);
-        pad.render();
-        tower.render();
-        rocket.render();
-        lowerLeft.render();
-        lowerRight.render();
-        upperLeft.render();
-        upperRight.render();
+        city.render();
 
         glPopMatrix();
 
