@@ -10,6 +10,7 @@
 #include "../utils/Texture.h"
 #include "../utils/Color.h"
 #include "physics/Collider.h"
+#include "physics/PhysicsBody.h"
 
 class GameObject
 {
@@ -54,6 +55,10 @@ public:
 
     void setCollider(std::unique_ptr<Collider> collider);
 
+    void setPhysicsBody(std::unique_ptr<PhysicsBody> body);
+    PhysicsBody* getPhysicsBody();
+    const PhysicsBody* getPhysicsBody() const;
+
     Collider* getCollider();
     const Collider* getCollider() const;
 
@@ -69,4 +74,5 @@ protected:
 
 private:
     std::unique_ptr<Collider> collider;
+    std::unique_ptr<PhysicsBody> physicsBody;
 };

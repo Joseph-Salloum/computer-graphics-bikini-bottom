@@ -23,6 +23,7 @@
 #include "graphics/Camera.h"
 #include "physics/CapsuleCollider.h"
 #include "physics/CollisionManager.h"
+#include "physics/PhysicsWorld.h"
 
 namespace
 {
@@ -138,31 +139,40 @@ int main()
     // ph2.setScale(0.7, 0.7, 0.7);
     // ph2.loadTextures();
 
-LaunchPad pad{10.0, 2.0};
-LaunchTower tower{14.0, 5, 2.0, 3.2};
-Rocket rocket{16.0, 1.5};
+    LaunchPad pad{10.0, 2.0};
+    LaunchTower tower{14.0, 5, 2.0, 3.2};
+    Rocket rocket{16.0, 1.5};
 
-LaunchTowerArm lowerLeft{2.5, 1.6, 1};
-LaunchTowerArm lowerRight{2.5, 1.6, -1};
-LaunchTowerArm upperLeft{2.5, 1.6, 1};
-LaunchTowerArm upperRight{2.5, 1.6, -1};
+    LaunchTowerArm lowerLeft{2.5, 1.6, 1};
+    LaunchTowerArm lowerRight{2.5, 1.6, -1};
+    LaunchTowerArm upperLeft{2.5, 1.6, 1};
+    LaunchTowerArm upperRight{2.5, 1.6, -1};
 
-tower.setPosition({-3.5, 2.0, 0.0});
-rocket.setPosition({0.0, 2.0, 0.0});
+    tower.setPosition({-3.5, 2.0, 0.0});
+    rocket.setPosition({0.0, 5.0, 0.0});
 
-double lowerY = 2.0 + 0.60 * 14.0;
-double upperY = 2.0 + 0.70 * 14.0;
+    double lowerY = 2.0 + 0.60 * 14.0;
+    double upperY = 2.0 + 0.70 * 14.0;
 
-lowerLeft.setPosition({-2.5, lowerY, 0.0});
-lowerRight.setPosition({-2.5, lowerY, 0.0});
-upperLeft.setPosition({-2.5, upperY, 0.0});
-upperRight.setPosition({-2.5, upperY, 0.0});
+    lowerLeft.setPosition({-2.5, lowerY, 0.0});
+    lowerRight.setPosition({-2.5, lowerY, 0.0});
+    upperLeft.setPosition({-2.5, upperY, 0.0});
+    upperRight.setPosition({-2.5, upperY, 0.0});
     rocket.loadTextures();
 
     // The launch pad is the first registered environment collider. Other environment
     // GameObjects can be registered in the same way once their collider dimensions are known.
     CollisionManager::registerCollider(&pad);
     CollisionManager::registerCollider(&rocket);
+
+    PhysicsWorld physicsWorld;
+
+    rocket.setPhysicsBody(std::make_unique<PhysicsBody>(1.0));
+
+    rocket.getPhysicsBody()->setRestitution(0.5);
+    rocket.getPhysicsBody()->setFriction(1.0);
+
+    physicsWorld.registerBody(&rocket);
 
     while (!glfwWindowShouldClose(window))
     {
@@ -234,6 +244,8 @@ upperRight.setPosition({-2.5, upperY, 0.0});
             playerPos = playerPos + resolvedDisplacement;
         }
 
+        physicsWorld.update(deltaTime);
+
         // --- [POINT 4c: View Matrix (Camera) + Objects] ---
         glMatrixMode(GL_MODELVIEW);
         glLoadIdentity();
@@ -258,7 +270,7 @@ upperRight.setPosition({-2.5, upperY, 0.0});
 
     CollisionManager::unRegisterCollider(&pad);
     CollisionManager::unRegisterCollider(&rocket);
-    
+
     g_camera = nullptr;
     glfwDestroyWindow(window);
     glfwTerminate();
