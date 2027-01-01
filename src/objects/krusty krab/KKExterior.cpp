@@ -2,12 +2,10 @@
 #include "../../../include/objects/krusty krab/KKExterior.h"
 
 
-KrustyKrabExterior::KrustyKrabExterior()
+KrustyKrabExterior::KrustyKrabExterior(): leftdoor(doorWidth / 2,  wallHeight - addedWood, -1), rightdoor(doorWidth / 2,  wallHeight - addedWood, 1)
 {
     calculateSidePoints();
-    leftdoor = GlassDoor(doorWidth / 2,  wallHeight - addedWood, -1);
     leftdoor.setPosition(-doorWidth / 2.0, 0, radius - sideThickness + 0.02);
-    rightdoor = GlassDoor(doorWidth / 2,  wallHeight - addedWood, 1);
     rightdoor.setPosition(doorWidth / 2.0, 0, radius - sideThickness + 0.02);
     chemney.loadTextures();
     upperShell.loadTextures();

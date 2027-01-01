@@ -1,11 +1,38 @@
 
+#include <utility>
 #include "objects/GameObject.h"
+#include <utility>
 
 GameObject::GameObject()
     : position{0.0, 0.0, 0.0},
       rotation{0.0, 0.0, 0.0},
       scale{1.0, 1.0, 1.0}
 {
+}
+
+GameObject::GameObject(const GameObject& other)
+    : position(other.position),
+      rotation(other.rotation),
+      scale(other.scale),
+      collider(other.collider ? other.collider->clone() : nullptr)
+{
+}
+
+GameObject& GameObject::operator=(const GameObject& other)
+{
+    if (this == &other)
+        return *this;
+
+    // Clone first so the assignment remains safe if cloning throws.
+    std::unique_ptr<Collider> copiedCollider =
+        other.collider ? other.collider->clone() : nullptr;
+
+    position = other.position;
+    rotation = other.rotation;
+    scale = other.scale;
+    collider = std::move(copiedCollider);
+
+    return *this;
 }
 
 void GameObject::update(double deltaTime)
@@ -90,4 +117,24 @@ double GameObject::getY() const
 double GameObject::getZ() const
 {
     return position.z;
+}
+
+void GameObject::setCollider(std::unique_ptr<Collider> collider) {
+    this->collider = std::move(collider);
+}
+
+Collider* GameObject::getCollider() {
+    return collider.get();
+}
+
+const Collider* GameObject::getCollider() const {
+    return collider.get();
+}
+
+ColliderTransform GameObject::getColliderTransform() const {
+    return {
+        position,
+        rotation,
+        scale
+    };
 }
