@@ -94,13 +94,29 @@ void Camera::updateFreeRoam(double forwardInput, double rightInput, double upInp
     freePos = freePos + worldUp * (upInput * velocity);
 }
 
-void Camera::updatePlayerMovement(Vector3 &playerPos, double forwardInput, double rightInput, double deltaTime)
+Vector3 Camera::calculatePlayerDisplacement(
+    double forwardInput,
+    double rightInput,
+    double deltaTime) const
 {
-    double velocity = moveSpeed * deltaTime;
-    Vector3 flatForward = getFlatForward();
+    Vector3 movement = getFlatForward() * forwardInput + right * rightInput;
 
-    playerPos = playerPos + flatForward * (forwardInput * velocity);
-    playerPos = playerPos + right * (rightInput * velocity);
+    // Normalize diagonal input so diagonal movement is not faster than straight movement.
+    const double movementLength = movement.length();
+    if (movementLength > 1.0)
+        movement = movement * (1.0 / movementLength);
+
+    return movement * (moveSpeed * deltaTime);
+}
+
+void Camera::updatePlayerMovement(
+    Vector3& playerPos,
+    double forwardInput,
+    double rightInput,
+    double deltaTime) const
+{
+    playerPos = playerPos + calculatePlayerDisplacement(
+        forwardInput, rightInput, deltaTime);
 }
 
 void Camera::applyViewMatrix(const Vector3 &playerPos) const

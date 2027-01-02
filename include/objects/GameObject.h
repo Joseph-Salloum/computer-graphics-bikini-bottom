@@ -3,17 +3,25 @@
 
 #include <vector>
 #include <GL/gl.h>
+#include <memory>
 #include "utils/MathUtils.h"
 #include "../utils/Gfx.h"
 #include "../utils/Helper.h"
 #include "../utils/Texture.h"
 #include "../utils/Color.h"
+#include "physics/Collider.h"
+#include "physics/PhysicsBody.h"
 
 class GameObject
 {
 public:
     GameObject();
     virtual ~GameObject() = default;
+
+    GameObject(const GameObject& other);
+    GameObject& operator=(const GameObject& other);
+    GameObject(GameObject&&) noexcept = default;
+    GameObject& operator=(GameObject&&) noexcept = default;
 
     // Update the object's logic.
     virtual void update(double deltaTime);
@@ -45,6 +53,17 @@ public:
     double getY() const;
     double getZ() const;
 
+    void setCollider(std::unique_ptr<Collider> collider);
+
+    void setPhysicsBody(std::unique_ptr<PhysicsBody> body);
+    PhysicsBody* getPhysicsBody();
+    const PhysicsBody* getPhysicsBody() const;
+
+    Collider* getCollider();
+    const Collider* getCollider() const;
+
+    ColliderTransform getColliderTransform() const;
+
 protected:
     // Implemented by each derived game object.
     virtual void renderModel() = 0;
@@ -52,4 +71,8 @@ protected:
     Vector3 position;
     Vector3 rotation;
     Vector3 scale;
+
+private:
+    std::unique_ptr<Collider> collider;
+    std::unique_ptr<PhysicsBody> physicsBody;
 };

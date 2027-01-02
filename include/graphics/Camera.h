@@ -22,11 +22,22 @@ public:
     void resetMouse();
 
     void updateFreeRoam(double forwardInput, double rightInput, double upInput, double deltaTime);
-    void updatePlayerMovement(Vector3 &playerPos, double forwardInput, double rightInput, double deltaTime);
 
-    void applyViewMatrix(const Vector3 &playerPos) const;
+    // Returns the player's intended displacement. Physics must resolve it before applying it.
+    Vector3 calculatePlayerDisplacement(
+        double forwardInput,
+        double rightInput,
+        double deltaTime) const;
 
-    // Useful getters for Movement/Physics coordination
+    // Retained for compatibility with existing movement code that does not use collision.
+    void updatePlayerMovement(
+        Vector3& playerPos,
+        double forwardInput,
+        double rightInput,
+        double deltaTime) const;
+
+    void applyViewMatrix(const Vector3& playerPos) const;
+
     Vector3 getFlatForward() const;
     Vector3 getRight() const;
     double getYaw() const { return yaw; }
@@ -48,7 +59,7 @@ private:
     Vector3 right{1.0, 0.0, 0.0};
     Vector3 up{0.0, 1.0, 0.0};
 
-    double yaw{-90.0}; // -90 faces -Z in standard OpenGL
+    double yaw{-90.0};
     double pitch{0.0};
 
     bool firstMouse{true};

@@ -1,8 +1,14 @@
 #include "objects/rocket station/custom elements/Rocket.h"
+#include "physics/AABBCollider.h"
 
 Rocket::Rocket(double height, double radius)
     : height(height), radius(radius), texture(0)
 {
+    setCollider(std::make_unique<AABBCollider>(
+        Vector3{1.60 * radius, height * 0.5, 1.60 * radius},
+        Vector3{0.0, height * 0.5, 0.0}
+    ));
+
     calculatePoints();
 }
 

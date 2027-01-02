@@ -1,9 +1,16 @@
 #include "objects/rocket station/custom elements/LaunchPad.h"
+#include <memory>
+#include "physics/AABBCollider.h"
 
 LaunchPad::LaunchPad(double width, double height)
     : width(width), height(height)
 {
     calculatePoints();
+
+    // The launch pad occupies [0, height] vertically and is centered on the object's origin in X/Z.
+    setCollider(std::make_unique<AABBCollider>(
+        Vector3{width * 0.5, height * 0.5, width * 0.5},
+        Vector3{0.0, height * 0.5, 0.0}));
 }
 
 void LaunchPad::renderModel()
