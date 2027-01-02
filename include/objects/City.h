@@ -7,7 +7,7 @@
 #include "houses/squidward house/SquidwardHouse.h"
 #include "krusty krab/KKExterior.h"
 #include "driving school/BoatingSchool.h"
-#include "port/WoodenRoad.h"
+#include "port/Port.h"
 #include "rocket station/RocketStation.h"
 
 class City : public GameObject
@@ -26,7 +26,7 @@ private:
     SquidwardHouse squidward;
     KrustyKrabExterior kk;
     BoatingSchool school;
-    WoodenRoad port;
+    Port port;
     RocketStation station;
 
     Terrain ground{200.0, 200.0, 2.0, {
