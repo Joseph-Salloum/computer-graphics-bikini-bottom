@@ -38,6 +38,7 @@ City::City()
 void City::loadTextures()
 {
     pineapple.loadTextures();
+    rock.loadTextures();
     squidward.loadTextures();
     kk.loadTextures();
     school.loadTextures();

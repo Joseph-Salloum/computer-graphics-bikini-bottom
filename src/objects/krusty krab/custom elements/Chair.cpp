@@ -12,7 +12,11 @@ void Chair::update(double deltaTime)
 
 void Chair::loadTextures()
 {
-    chairTexture = LoadTexture("assets/textures/wood 3.jpg");
+    chairTexture = LoadTexture("assets/textures/kk/kk chair.png");
+}
+
+void Chair::passTextures(unsigned int texture){
+    chairTexture = texture;
 }
 
 void Chair::renderModel()

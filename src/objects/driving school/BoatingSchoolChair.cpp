@@ -18,6 +18,12 @@ void BoatingSchoolChair::loadTextures()
     seatShell.loadTextures();
 }
 
+void BoatingSchoolChair::passTextures(unsigned int texture)
+{
+    backShell.passTextures(texture);
+    seatShell.passTextures(texture);
+}
+
 void BoatingSchoolChair::renderModel()
 {
     renderLegs();

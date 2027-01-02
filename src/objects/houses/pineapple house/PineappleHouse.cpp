@@ -18,8 +18,8 @@ void PineappleHouse::update(double deltaTime)
 
 void PineappleHouse::loadTextures()
 {
-    pineappleTexture = LoadTexture("assets/textures/houses/fishbody.jpeg");
-    leafTexture = LoadTexture("assets/textures/houses/leaf 3.jpg");
+    pineappleTexture = LoadTexture("assets/textures/houses/pineapple.jpeg");
+    leafTexture = LoadTexture("assets/textures/houses/leaf.jpeg");
     chemny.loadTextures();
     interior.loadTextures();
 }

@@ -3,17 +3,30 @@
 Table::Table(bool withUmbrella)
     : withUmbrella(withUmbrella),
       woodTexture(0),
-      umbrellaTexture(0)
+      umbrellaTexture(0),
+      foot(FOOT_RADIUS, FOOT_HEIGHT, 24)
 {
+    foot.setPosition(0.0, -LEG_HEIGHT, 0.0);
     calculatePoints();
 }
 
 void Table::loadTextures()
 {
-    woodTexture = LoadTexture("assets/textures/wood 3.jpg");
+    woodTexture = LoadTexture("assets/textures/kk/kk table.jpeg");
+
+    foot.passtexture(woodTexture, woodTexture);
 
     if (withUmbrella)
         umbrellaTexture = LoadTexture("assets/textures/kk/umbrella.jpeg");
+}
+
+void Table::passTextures(unsigned int texture){
+    woodTexture = texture;
+}
+
+void Table::passTextures(unsigned int texture1,unsigned int texture2){
+    woodTexture = texture1;
+    umbrellaTexture = texture2;
 }
 
 void Table::update(double deltaTime)
@@ -30,6 +43,7 @@ void Table::renderModel()
     renderTop();
     renderSides();
     renderLeg();
+    renderFoot();
 
     if (withUmbrella)
         renderUmbrella();
@@ -116,27 +130,10 @@ void Table::renderSides()
         const Vector3& bottomA = bottomPoints[i];
         const Vector3& bottomB = bottomPoints[next];
 
-        double distanceA = std::sqrt(
-            topA.x * topA.x + topA.z * topA.z
-        );
-
-        double distanceB = std::sqrt(
-            topB.x * topB.x + topB.z * topB.z
-        );
-
-        double uA = static_cast<double>(i) / topPoints.size();
-        double uB = static_cast<double>(i + 1) / topPoints.size();
-
-        (void)distanceA;
-        (void)distanceB;
-
         Helper::fillFace(
             {bottomA, bottomB, topB, topA},
             {
-                {static_cast<float>(uA), 0.0f},
-                {static_cast<float>(uB), 0.0f},
-                {static_cast<float>(uB), static_cast<float>(HEIGHT / Y_EXTEND)},
-                {static_cast<float>(uA), static_cast<float>(HEIGHT / Y_EXTEND)}
+                {1,1},{1,1},{1,1},{1,1}
             },
             woodTexture
         );
@@ -194,6 +191,11 @@ void Table::renderLeg()
         glEnable(GL_TEXTURE_2D);
 
     glColor3f(1.0f, 1.0f, 1.0f);
+}
+
+void Table::renderFoot()
+{
+    foot.render();
 }
 
 void Table::renderUmbrella()
