@@ -10,6 +10,7 @@ BoatingSchoolChair::BoatingSchoolChair()
     seatShell.setRotation(SEAT_ROTATION_X, 0.0, SEAT_ROTATION_Z);
 
     calculatePoints();
+    addTag("movable");
 }
 
 void BoatingSchoolChair::loadTextures()

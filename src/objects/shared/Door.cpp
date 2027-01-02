@@ -11,6 +11,7 @@ Door::Door(double radius, double height,
     if (radius <= 0.5 || height <= radius)
         throw std::invalid_argument("Invalid door dimensions");
     calculateCircles();
+    addTag("door");
 }
 
 void Door::update(double deltaTime)

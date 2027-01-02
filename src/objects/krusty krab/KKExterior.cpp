@@ -29,8 +29,9 @@ void KrustyKrabExterior::loadTextures()
 {
     woodTexture = LoadTexture("assets/textures/kk/kk exterior wood.jpeg");
     floorTexture = LoadTexture("assets/textures/kk/kk floor.jpeg");
-    // flagTexture = woodTexture;
-    posterTexture = woodTexture;
+    posterTextures[0] = LoadTexture("assets/textures/kk/poster2.jpeg");
+    posterTextures[1] = LoadTexture("assets/textures/kk/poster1.jpeg");
+    posterTexture = posterTextures[0];
     for (int i = 0; i < 5; ++i)
     {
         char path[128];
@@ -174,8 +175,8 @@ void KrustyKrabExterior::renderPosters()
     double offset = doorWidth / 2.0 + posterOffset;
     double z = radius - posterInset;
 
-    renderImage(-offset - posterWidth / 2.0, posterY, z, posterWidth, posterHeight, posterTexture);
-    renderImage(offset - posterWidth / 2.0, posterY - posterDrop, z, posterWidth, posterHeight, posterTexture);
+    renderImage(-offset - posterWidth / 2.0, posterY, z, posterWidth, posterHeight, posterTextures[0]);
+    renderImage(offset - posterWidth / 2.0, posterY - posterDrop, z, posterWidth, posterHeight, posterTextures[1]);
 }
 
 void KrustyKrabExterior::renderSignPole()
@@ -239,7 +240,7 @@ void KrustyKrabExterior::renderImage(double x, double y, double z, double w, dou
 {
     Helper::fillFace(
         {{x, y, z}, {x + w, y, z}, {x + w, y + h, z}, {x, y + h, z}},
-        {{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}},
+        {{0.0f, 1.0f}, {1.0f, 1.0f}, {1.0f, 0.0f}, {0.0f, 0.0f}},
         texture);
 }
 

@@ -54,6 +54,7 @@ private:
     unsigned int woodTexture = 0;
     unsigned int flagTextures[5] = {0};
     unsigned int posterTexture = 0;
+    unsigned int posterTextures[2] = {0};
     unsigned int floorTexture = 0;
 
     std::vector<Vector3> sideOutline;

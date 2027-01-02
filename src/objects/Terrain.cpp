@@ -7,6 +7,7 @@ Terrain::Terrain(double width, double length, double cellSize, const std::vector
       displayList(0)
 {
     calculatePoints(cells);
+    addTag("ground");
 }
 
 void Terrain::renderModel()

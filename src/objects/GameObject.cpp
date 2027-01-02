@@ -161,3 +161,23 @@ const PhysicsBody* GameObject::getPhysicsBody() const
 {
     return physicsBody.get();
 }
+
+void GameObject::addTag(const std::string& tag)
+{
+    if (!isInTag(tag)) tags.push_back(tag);
+}
+
+void GameObject::removeTag(const std::string& tag)
+{
+    tags.erase(std::remove(tags.begin(), tags.end(), tag), tags.end());
+}
+
+std::vector<std::string> GameObject::getTags() const
+{
+    return tags;
+}
+
+bool GameObject::isInTag(const std::string& tag) const
+{
+    return std::find(tags.begin(), tags.end(), tag) != tags.end();
+}
