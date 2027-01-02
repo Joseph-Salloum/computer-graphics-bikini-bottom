@@ -36,7 +36,7 @@ City::City()
     port.setScale(2.0, 2.0, 2.0);
     port.setPosition(50.0, 0.0, 61.0);
 
-    // Temporary animation test object
+    /*Temporary animation test object
 animationTest.setPosition(0.0, 5.0, 0.0);
 animationTest.setScale(1.5, 1.5, 1.5);
 
@@ -52,7 +52,7 @@ animationTest.getAnimationController().addAnimation(
         Vector3{0.0, 0.5, 0.0},
         0.5
     )
-);
+);*/
 }
 
 void City::loadTextures()
@@ -69,7 +69,7 @@ void City::loadTextures()
 void City::update(double deltaTime)
 {
     port.update(deltaTime);
-    animationTest.update(deltaTime);
+    //animationTest.update(deltaTime);
 }
 
 void City::renderModel()
@@ -83,5 +83,5 @@ void City::renderModel()
     school.render();
     port.render();
     station.render();
-    animationTest.render();
+   // animationTest.render();
 }
