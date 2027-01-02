@@ -10,6 +10,8 @@
 #include "port/Port.h"
 #include "rocket station/RocketStation.h"
 #include "animation/AnimationTestObject.h"
+#include "objects/shared/Flower.h"
+
 
 class City : public GameObject
 {
@@ -30,6 +32,23 @@ private:
     Port port;
     RocketStation station;
   //  AnimationTestObject animationTest;
+  Flower blueFlower{
+    Color(0.0f, 0.1, 0.8),
+    3.0f,
+    false
+  };
+
+Flower redFlower{
+    Color(0.9f, 0.0f, 0.0f),
+    4.0f,
+    true
+};
+
+Flower purpleFlower{
+    Color(0.7f, 0.1f, 0.8f),
+    2.5f,
+    true
+};
 
     Terrain ground{200.0, 200.0, 2.0, {
         {20, 20, 3.0},

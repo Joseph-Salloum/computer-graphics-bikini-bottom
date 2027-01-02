@@ -36,6 +36,10 @@ City::City()
     port.setScale(2.0, 2.0, 2.0);
     port.setPosition(50.0, 0.0, 61.0);
 
+    blueFlower.setPosition(-30.0, 0.0, 0.0);
+    redFlower.setPosition(-20.0, 0.0, 0.0);
+    purpleFlower.setPosition(-10.0, 0.0, 0.0);
+
     /*Temporary animation test object
 animationTest.setPosition(0.0, 5.0, 0.0);
 animationTest.setScale(1.5, 1.5, 1.5);
@@ -83,5 +87,8 @@ void City::renderModel()
     school.render();
     port.render();
     station.render();
+    blueFlower.render();
+    redFlower.render();
+    purpleFlower.render();
    // animationTest.render();
 }
