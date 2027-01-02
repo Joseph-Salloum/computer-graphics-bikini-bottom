@@ -5,6 +5,7 @@
 #include <variant>
 
 #include "objects/GameObject.h"
+#include "physics/PhysicsBody.h"
 
 namespace
 {
@@ -309,4 +310,90 @@ Vector3 CollisionManager::resolveCapsuleMovement(
     const Vector3 initialCenter = (capsule.pointA + capsule.pointB) * 0.5;
     const Vector3 finalCenter = (current.pointA + current.pointB) * 0.5;
     return finalCenter - initialCenter;
+}
+
+
+Vector3 CollisionManager::resolveAABBMovement(
+    GameObject* movingObject,
+    const AABBGeometry& movingAABB,
+    const Vector3& desiredDisplacement,
+    Vector3& blockedAxes)
+{
+    blockedAxes = Vector3::zero();
+    AABBGeometry current = movingAABB;
+
+    const Vector3 absolute = componentAbs(desiredDisplacement);
+    const double largestComponent = std::max({absolute.x, absolute.y, absolute.z});
+    if (largestComponent <= COLLISION_EPSILON)
+        return Vector3::zero();
+
+    const int steps = std::clamp(
+        static_cast<int>(std::ceil(largestComponent / MAX_MOVEMENT_STEP)), 1, 512);
+
+    const Vector3 step = desiredDisplacement * (1.0 / static_cast<double>(steps));
+
+    // Resolve vertical movement first, then horizontal axes. A blocked axis does not prevent
+    // movement along the remaining axes, which provides basic sliding along obstacles.
+    for (int i = 0; i < steps; ++i)
+    {
+        const Vector3 candidates[3] = {
+            {0.0, step.y, 0.0},
+            {step.x, 0.0, 0.0},
+            {0.0, 0.0, step.z}};
+
+        for (const Vector3& delta : candidates)
+        {
+            if (delta.x == 0.0 && delta.y == 0.0 && delta.z == 0.0)
+                continue;
+
+            AABBGeometry candidate = current;
+            candidate.center = candidate.center + delta;
+            bool blocked = false;
+
+            for (GameObject* environmentObject : objects)
+            {
+                if (environmentObject == nullptr || environmentObject == movingObject)
+                    continue;
+
+                Collider* environmentCollider = environmentObject->getCollider();
+                if (environmentCollider == nullptr || !environmentCollider->isEnabled())
+                    continue;
+
+                // Dynamic-vs-dynamic response is deliberately deferred. Static and kinematic
+                // colliders are treated as solid environment geometry in this milestone.
+                const PhysicsBody* environmentBody = environmentObject->getPhysicsBody();
+                if (environmentBody != nullptr &&
+                    environmentBody->getType() == PhysicsBodyType::Dynamic)
+                    continue;
+
+                const ColliderWorldGeometry environmentGeometry =
+                    environmentCollider->calculateWorldGeometry(
+                        environmentObject->getColliderTransform());
+                const auto* environmentAABB =
+                    std::get_if<AABBGeometry>(&environmentGeometry);
+                if (environmentAABB == nullptr)
+                    continue;
+
+                Collision collision{};
+                if (checkAABBvsAABB(candidate, *environmentAABB, collision))
+                {
+                    blocked = true;
+                    break;
+                }
+            }
+
+            if (blocked)
+            {
+                if (delta.x != 0.0) blockedAxes.x = 1.0;
+                if (delta.y != 0.0) blockedAxes.y = 1.0;
+                if (delta.z != 0.0) blockedAxes.z = 1.0;
+            }
+            else
+            {
+                current.center = candidate.center;
+            }
+        }
+    }
+
+    return current.center - movingAABB.center;
 }

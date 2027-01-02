@@ -23,6 +23,14 @@ public:
         const CapsuleGeometry& capsule,
         const Vector3& desiredDisplacement);
 
+    // Resolves an AABB body's displacement against registered static/kinematic AABB colliders.
+    // blockedAxes contains 1.0 for axes whose movement was blocked, otherwise 0.0.
+    static Vector3 resolveAABBMovement(
+        GameObject* movingObject,
+        const AABBGeometry& movingAABB,
+        const Vector3& desiredDisplacement,
+        Vector3& blockedAxes);
+
 private:
     inline static std::set<GameObject*> objects;
 
