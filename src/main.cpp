@@ -138,17 +138,17 @@ City city;
 
     // The launch pad is the first registered environment collider. Other environment
     // GameObjects can be registered in the same way once their collider dimensions are known.
-    CollisionManager::registerCollider(&pad);
-    CollisionManager::registerCollider(&rocket);
+   // CollisionManager::registerCollider(&pad);
+    //CollisionManager::registerCollider(&rocket);
 
     PhysicsWorld physicsWorld;
 
-    rocket.setPhysicsBody(std::make_unique<PhysicsBody>(1.0));
+  //  rocket.setPhysicsBody(std::make_unique<PhysicsBody>(1.0));
 
-    rocket.getPhysicsBody()->setRestitution(0.5);
-    rocket.getPhysicsBody()->setFriction(1.0);
+    // rocket.getPhysicsBody()->setRestitution(0.5);
+    // rocket.getPhysicsBody()->setFriction(1.0);
 
-    physicsWorld.registerBody(&rocket);
+    // physicsWorld.registerBody(&rocket);
 
     while (!glfwWindowShouldClose(window))
     {
@@ -221,6 +221,7 @@ City city;
         }
 
         physicsWorld.update(deltaTime);
+        city.update(deltaTime);
 
         // --- [POINT 4c: View Matrix (Camera) + Objects] ---
         glMatrixMode(GL_MODELVIEW);
@@ -237,8 +238,8 @@ City city;
         glfwPollEvents();
     }
 
-    CollisionManager::unRegisterCollider(&pad);
-    CollisionManager::unRegisterCollider(&rocket);
+    // CollisionManager::unRegisterCollider(&pad);
+    // CollisionManager::unRegisterCollider(&rocket);
 
     g_camera = nullptr;
     glfwDestroyWindow(window);

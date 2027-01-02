@@ -9,6 +9,7 @@
 #include "driving school/BoatingSchool.h"
 #include "port/WoodenRoad.h"
 #include "rocket station/RocketStation.h"
+#include "animation/AnimationTestObject.h"
 
 class City : public GameObject
 {
@@ -24,10 +25,11 @@ private:
     PineappleHouse pineapple;
     RockHouse rock;
     SquidwardHouse squidward;
-    KrustyKrabExterior kk;
+    KrustyKrabExterior kk; 
     BoatingSchool school;
     WoodenRoad port;
     RocketStation station;
+    AnimationTestObject animationTest;
 
     Terrain ground{200.0, 200.0, 2.0, {
         {20, 20, 3.0},
