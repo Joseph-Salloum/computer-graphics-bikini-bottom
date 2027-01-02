@@ -23,6 +23,11 @@ public:
         const CapsuleGeometry& capsule,
         const Vector3& desiredDisplacement);
 
+    // Returns true when a small downward probe overlaps a registered collider tagged "ground".
+    static bool isCapsuleGrounded(
+        const CapsuleGeometry& capsule,
+        double probeDistance = 0.05);
+
     // Resolves an AABB body's displacement against registered static/kinematic AABB colliders.
     // blockedAxes contains 1.0 for axes whose movement was blocked, otherwise 0.0.
     static Vector3 resolveAABBMovement(
