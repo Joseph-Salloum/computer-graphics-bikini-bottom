@@ -14,7 +14,8 @@ GameObject::GameObject(const GameObject& other)
     : position(other.position),
       rotation(other.rotation),
       scale(other.scale),
-      collider(other.collider ? other.collider->clone() : nullptr)
+      collider(other.collider ? other.collider->clone() : nullptr),
+      physicsBody(other.physicsBody ? std::make_unique<PhysicsBody>(*other.physicsBody) : nullptr)
 {
 }
 
@@ -26,11 +27,14 @@ GameObject& GameObject::operator=(const GameObject& other)
     // Clone first so the assignment remains safe if cloning throws.
     std::unique_ptr<Collider> copiedCollider =
         other.collider ? other.collider->clone() : nullptr;
+    std::unique_ptr<PhysicsBody> copiedBody =
+        other.physicsBody ? std::make_unique<PhysicsBody>(*other.physicsBody) : nullptr;
 
     position = other.position;
     rotation = other.rotation;
     scale = other.scale;
     collider = std::move(copiedCollider);
+    physicsBody = std::move(copiedBody);
 
     return *this;
 }
@@ -137,4 +141,18 @@ ColliderTransform GameObject::getColliderTransform() const {
         rotation,
         scale
     };
+}
+void GameObject::setPhysicsBody(std::unique_ptr<PhysicsBody> body)
+{
+    physicsBody = std::move(body);
+}
+
+PhysicsBody* GameObject::getPhysicsBody()
+{
+    return physicsBody.get();
+}
+
+const PhysicsBody* GameObject::getPhysicsBody() const
+{
+    return physicsBody.get();
 }

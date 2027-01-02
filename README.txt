@@ -1,16 +1,28 @@
-GameObject deep-copy compatibility fix
+Dynamic AABB collision-response patch
 
-Copy these files into the matching locations in your project, replacing the existing files:
-- include/physics/Collider.h
-- include/physics/AABBCollider.h
-- include/physics/SphereCollider.h
-- include/physics/OBBCollider.h
-- include/physics/CapsuleCollider.h
-- include/objects/GameObject.h
-- src/objects/GameObject.cpp
+Apply these files from the project root, preserving the include/ and src/ directory structure:
 
-Reason:
-GameObject owns its Collider through unique_ptr. Deleting GameObject's copy operations broke existing scene code that stores Door, RectWindow, and Car objects by value and copies vectors of them. This patch restores value-copy semantics safely by adding a virtual clone() operation to Collider and deep-copying each object's collider.
+- include/physics/CollisionManager.h
+- src/physics/CollisionManager.cpp
+- src/physics/PhysicsWorld.cpp
 
-Each copied GameObject receives an independent collider instance; copies do not share collider state.
-The existing move constructor and move assignment remain available.
+This patch connects PhysicsWorld to CollisionManager for dynamic bodies whose enabled collider
+produces AABBGeometry. Their movement is resolved against registered static and kinematic AABB
+colliders. Movement is subdivided into small steps and resolved one axis at a time, allowing
+basic sliding along obstacles. Velocity on a blocked axis is cleared, so gravity does not keep
+accelerating a body into the supporting surface.
+
+Important integration requirements:
+1. The rocket must have an AABBCollider.
+2. The rocket must be registered with both PhysicsWorld and CollisionManager.
+3. The launch pad must have an AABBCollider and be registered with CollisionManager.
+4. Keep unregister calls before the registered GameObjects are destroyed.
+
+Limitations of this milestone:
+- Dynamic AABB vs static/kinematic AABB only.
+- Dynamic-vs-dynamic collision response is not implemented.
+- Capsule, sphere, and OBB dynamic-body response is not implemented.
+- Restitution, friction, angular motion, and continuous collision detection are deferred.
+
+CMake uses source globbing in this project. If necessary, re-run CMake configure after replacing
+these files, then build normally.
