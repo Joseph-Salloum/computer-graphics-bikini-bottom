@@ -1,7 +1,7 @@
 #include "../../../../include/objects/houses/squidward house/SquidwardHouse.h"
 
 void SquidwardHouse::loadTextures() {
-    houseTexture = LoadTexture("assets/textures/lot marble.jpg");
+    houseTexture = LoadTexture("assets/textures/houses/lot marble.jpg");
 }
 
 SquidwardHouse::SquidwardHouse(double upperRadius, double lowerRadius, double height): upperRadius(upperRadius),lowerRadius(lowerRadius),height(height){
@@ -257,18 +257,20 @@ void SquidwardHouse::renderEars() {
         2,
         earHeight,
         2,
-        {-earX, height / 2.0, 0}
+        Vector3{-earX, height / 2.0, 0}
     );
 
     Cuboid rightEar(
         2,
         earHeight,
         2,
-        {earX, height / 2.0, 0}
+        Vector3{earX, height / 2.0, 0}
     );
 
-    leftEar.draw(houseTexture);
-    rightEar.draw(houseTexture);
+    leftEar.passtexture(houseTexture);
+    rightEar.passtexture(houseTexture);
+    leftEar.render();
+    rightEar.render();
 }
 
 void SquidwardHouse::renderEyebrow() {
@@ -279,10 +281,11 @@ void SquidwardHouse::renderEyebrow() {
         upperRadius * 1.4,
         1.1,
         0.2,
-        {0, eyebrowY + 0.3, eyebrowZ}
+        Vector3{0, eyebrowY + 0.3, eyebrowZ}
     );
 
-    eyebrow.draw(houseTexture);
+    eyebrow.passtexture(houseTexture);
+    eyebrow.render();
 }
 
 void SquidwardHouse::renderNose() {

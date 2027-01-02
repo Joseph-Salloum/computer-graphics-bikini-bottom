@@ -2,8 +2,8 @@
 
 #include "objects/GameObject.h"
 #include "utils/Cuboid.h"
-#include "objects/houses/custom elements/Door.h"
-#include "objects/houses/custom elements/Window.h"
+#include "objects/shared/Door.h"
+#include "objects/shared/Window.h"
 
 #include <vector>
 
@@ -33,8 +33,8 @@ private:
     std::vector<Vector3> upperCircle;
 
     Door door{2,7.5};
-    Window leftWindow{1.5};
-    Window rightWindow{1.5};
+    RoundGlassWindow leftWindow{1.5};
+    RoundGlassWindow rightWindow{1.5};
 
     void calculateSidePoints();
 

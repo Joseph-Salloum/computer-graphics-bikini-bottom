@@ -10,7 +10,7 @@ void Shell::update(double deltaTime)
 
 void Shell::loadTextures()
 {
-    shellTexture = LoadTexture("assets/textures/lot marble.jpg");
+    shellTexture = LoadTexture("assets/textures/houses/lot marble.jpg");
 }
 
 void Shell::renderModel()

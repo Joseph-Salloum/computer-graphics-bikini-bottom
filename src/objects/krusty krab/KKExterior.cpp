@@ -16,6 +16,7 @@ KrustyKrabExterior::KrustyKrabExterior(): leftdoor(doorWidth / 2,  wallHeight - 
     upperShell.setScale(0.7,0.7,0.7);
     lowerShell.setScale(0.7,0.7,0.7);
     lowerShell.setRotation(-75,0,180);
+    interior.setPosition(0,0,-depth/2+1);
 }
 
 void KrustyKrabExterior::update(double deltaTime)
@@ -28,6 +29,7 @@ void KrustyKrabExterior::loadTextures()
     flagTexture = LoadTexture("assets/textures/wood 2.jpg");
     posterTexture = LoadTexture("assets/textures/wood 2.jpg");
     shellTexture = LoadTexture("assets/textures/wood 3.png");
+    interior.loadTextures();
 }
 
 void KrustyKrabExterior::calculateSidePoints()
@@ -47,6 +49,7 @@ void KrustyKrabExterior::calculateSidePoints()
 
 void KrustyKrabExterior::renderModel()
 {
+    interior.render();
     renderSidewalls();
     renderMainBody();
     renderBackGlass();

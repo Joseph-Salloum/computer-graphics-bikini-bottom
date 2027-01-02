@@ -5,11 +5,12 @@ namespace {
     using UV = std::vector<std::pair<float, float>>;
 
     UV createUV(float width, float height) {
+        (void)width; (void)height;
         return {
-            {0.0f, 0.0f},
-            {width, 0.0f},
-            {width, height},
-            {0.0f, height}
+            {0, 1},
+            {1, 1},
+            {1, 0},
+            {0, 0}
         };
     }
 
@@ -29,11 +30,47 @@ namespace {
 Cuboid::Cuboid()
     : center(Vector3{0, 0, 0.5}), rotZ(0), width(2), height(2), depth(2) {}
 
+Cuboid::Cuboid(float width, float height, float depth)
+    : center(Vector3{0, 0, 0}), rotZ(0), width(width), height(height), depth(depth) {}
+
 Cuboid::Cuboid(float width, float height, float depth, Vector3 center)
     : center(center), rotZ(0), width(width), height(height), depth(depth) {}
 
 Cuboid::Cuboid(float diameter, Vector3 center)
     : center(center), rotZ(0), width(diameter), height(diameter), depth(diameter) {}
+
+Cuboid::Cuboid(const Color& color)
+    : center(Vector3{0, 0, 0}), rotZ(0), width(1), height(1), depth(1), color(color), hasColor(true) {}
+
+Cuboid::Cuboid(float width, float height, float depth, const Color& color)
+    : center(Vector3{0, 0, 0}), rotZ(0), width(width), height(height), depth(depth), color(color), hasColor(true) {}
+
+Cuboid::Cuboid(float diameter, const Color& color)
+    : center(Vector3{0, 0, 0}), rotZ(0), width(diameter), height(diameter), depth(diameter), color(color), hasColor(true) {}
+
+Cuboid::Cuboid(float width, float height, float depth, Vector3 center, const Color& color)
+    : center(center), rotZ(0), width(width), height(height), depth(depth), color(color), hasColor(true) {}
+
+void Cuboid::passtexture(unsigned int tex)
+{
+    texture = tex;
+    hasTexture = true;
+}
+
+void Cuboid::update(double deltaTime)
+{
+    (void)deltaTime;
+}
+
+void Cuboid::renderModel()
+{
+    if (hasTexture && texture != 0)
+        draw(texture);
+    else if (hasColor)
+        draw(color);
+    else
+        draw();
+}
 
 void Cuboid::translate(float dx, float dy, float dz)
 {
@@ -57,6 +94,34 @@ void Cuboid::rotateZ(float degrees)
     rotZ += degrees;
 }
 
+Vector3 Cuboid::getTopLeftFacingVer() {
+    return getRotatedPoint(*this, -width / 2.0f, height / 2.0f);
+}
+
+Vector3 Cuboid::getTopRightFacingVer() {
+    return getRotatedPoint(*this, width / 2.0f, height / 2.0f);
+}
+
+Vector3 Cuboid::getMidLeftFacingVer(float ratio) {
+    ratio = std::clamp(ratio, 0.0f, 1.0f);
+
+    return getRotatedPoint(
+        *this,
+        -width / 2.0f,
+        -height / 2.0f + height * ratio
+    );
+}
+
+Vector3 Cuboid::getMidRightFacingVer(float ratio) {
+    ratio = std::clamp(ratio, 0.0f, 1.0f);
+
+    return getRotatedPoint(
+        *this,
+        width / 2.0f,
+        -height / 2.0f + height * ratio
+    );
+}
+
 void Cuboid::draw() const {
     draw(Color());
 }
@@ -72,22 +137,11 @@ void Cuboid::draw(const Color& color) const {
     float z1 =  depth / 2.0f;
 
     std::vector<Face> faces = {
-        // Front (+Z)
         {{x0, y0, z1}, {x1, y0, z1}, {x1, y1, z1}, {x0, y1, z1}},
-
-        // Back (-Z)
         {{x1, y0, z0}, {x0, y0, z0}, {x0, y1, z0}, {x1, y1, z0}},
-
-        // Left (-X)
         {{x0, y0, z0}, {x0, y0, z1}, {x0, y1, z1}, {x0, y1, z0}},
-
-        // Right (+X)
         {{x1, y0, z1}, {x1, y0, z0}, {x1, y1, z0}, {x1, y1, z1}},
-
-        // Top (+Y)
         {{x0, y1, z1}, {x1, y1, z1}, {x1, y1, z0}, {x0, y1, z0}},
-
-        // Bottom (-Y)
         {{x0, y0, z0}, {x1, y0, z0}, {x1, y0, z1}, {x0, y0, z1}}
     };
 
@@ -120,33 +174,25 @@ void Cuboid::draw(unsigned int texture) const {
     float z1 =  depth / 2.0f;
 
     std::vector<Face> faces = {
-        // Front (+Z)
         {{x0, y0, z1}, {x1, y0, z1}, {x1, y1, z1}, {x0, y1, z1}},
-
-        // Back (-Z)
         {{x1, y0, z0}, {x0, y0, z0}, {x0, y1, z0}, {x1, y1, z0}},
-
-        // Left (-X)
         {{x0, y0, z0}, {x0, y0, z1}, {x0, y1, z1}, {x0, y1, z0}},
-
-        // Right (+X)
         {{x1, y0, z1}, {x1, y0, z0}, {x1, y1, z0}, {x1, y1, z1}},
-
-        // Top (+Y)
         {{x0, y1, z1}, {x1, y1, z1}, {x1, y1, z0}, {x0, y1, z0}},
-
-        // Bottom (-Y)
         {{x0, y0, z0}, {x1, y0, z0}, {x1, y0, z1}, {x0, y0, z1}}
     };
 
-    // UV coordinates repeat according to the actual face dimensions.
+    float frontMax = std::max(width, height);
+    float sideMax = std::max(depth, height);
+    float topMax = std::max(width, depth);
+
     std::vector<UV> textureCoords = {
-        createUV(1/height, 1/width), // Front
-        createUV(1/height, 1/width), // Back
-        createUV(1/height, 1/depth), // Left
-        createUV(1/height, 1/depth), // Right
-        createUV(1/depth, 1/width),  // Top
-        createUV(1/depth, 1/width)   // Bottom
+        createUV(width / frontMax, height / frontMax),
+        createUV(width / frontMax, height / frontMax),
+        createUV(depth / sideMax, height / sideMax),
+        createUV(depth / sideMax, height / sideMax),
+        createUV(width / topMax, depth / topMax),
+        createUV(width / topMax, depth / topMax)
     };
 
     glPushAttrib(GL_ENABLE_BIT | GL_TEXTURE_BIT | GL_CURRENT_BIT);
@@ -166,36 +212,7 @@ void Cuboid::draw(unsigned int texture) const {
     glPopAttrib();
 }
 
-Vector3 Cuboid::getTopLeftFacingVer() {
-    return getRotatedPoint(*this, -width / 2.0f, height / 2.0f);
-}
-
-Vector3 Cuboid::getTopRightFacingVer() {
-    return getRotatedPoint(*this, width / 2.0f, height / 2.0f);
-}
-
-Vector3 Cuboid::getMidLeftFacingVer(float ratio) {
-    ratio = std::clamp(ratio, 0.0f, 1.0f);
-
-    return getRotatedPoint(
-        *this,
-        -width / 2.0f,
-        -height / 2.0f + height * ratio
-    );
-}
-
-Vector3 Cuboid::getMidRightFacingVer(float ratio) {
-    ratio = std::clamp(ratio, 0.0f, 1.0f);
-
-    return getRotatedPoint(
-        *this,
-        width / 2.0f,
-        -height / 2.0f + height * ratio
-    );
-}
-
 void Cuboid::drawSkybox(unsigned int front, unsigned int back, unsigned int left, unsigned int right, unsigned int top, unsigned int bottom) const {
-    // Save the current OpenGL settings
     glPushAttrib(GL_ALL_ATTRIB_BITS);
 
     glDisable(GL_LIGHTING);
@@ -220,9 +237,7 @@ void Cuboid::drawSkybox(unsigned int front, unsigned int back, unsigned int left
     const float z0 = -depth / 2;
     const float z1 =  depth / 2;
 
-    // FRONT (+Z)
     glBindTexture(GL_TEXTURE_2D, front);
-
     glBegin(GL_QUADS);
         glTexCoord2f(0, 0); glVertex3f(x0, y0, z1);
         glTexCoord2f(1, 0); glVertex3f(x1, y0, z1);
@@ -230,9 +245,7 @@ void Cuboid::drawSkybox(unsigned int front, unsigned int back, unsigned int left
         glTexCoord2f(0, 1); glVertex3f(x0, y1, z1);
     glEnd();
 
-    // BACK (-Z)
     glBindTexture(GL_TEXTURE_2D, back);
-
     glBegin(GL_QUADS);
         glTexCoord2f(0, 0); glVertex3f(x1, y0, z0);
         glTexCoord2f(1, 0); glVertex3f(x0, y0, z0);
@@ -240,9 +253,7 @@ void Cuboid::drawSkybox(unsigned int front, unsigned int back, unsigned int left
         glTexCoord2f(0, 1); glVertex3f(x1, y1, z0);
     glEnd();
 
-    // LEFT (-X)
     glBindTexture(GL_TEXTURE_2D, left);
-
     glBegin(GL_QUADS);
         glTexCoord2f(0, 0); glVertex3f(x0, y0, z0);
         glTexCoord2f(1, 0); glVertex3f(x0, y0, z1);
@@ -250,9 +261,7 @@ void Cuboid::drawSkybox(unsigned int front, unsigned int back, unsigned int left
         glTexCoord2f(0, 1); glVertex3f(x0, y1, z0);
     glEnd();
 
-    // RIGHT (+X)
     glBindTexture(GL_TEXTURE_2D, right);
-
     glBegin(GL_QUADS);
         glTexCoord2f(0, 0); glVertex3f(x1, y0, z1);
         glTexCoord2f(1, 0); glVertex3f(x1, y0, z0);
@@ -260,9 +269,7 @@ void Cuboid::drawSkybox(unsigned int front, unsigned int back, unsigned int left
         glTexCoord2f(0, 1); glVertex3f(x1, y1, z1);
     glEnd();
 
-    // TOP (+Y)
     glBindTexture(GL_TEXTURE_2D, top);
-
     glBegin(GL_QUADS);
         glTexCoord2f(1, 0); glVertex3f(x0, y1, z1);
         glTexCoord2f(1, 1); glVertex3f(x1, y1, z1);
@@ -270,9 +277,7 @@ void Cuboid::drawSkybox(unsigned int front, unsigned int back, unsigned int left
         glTexCoord2f(0, 0); glVertex3f(x0, y1, z0);
     glEnd();
 
-    // BOTTOM (-Y)
     glBindTexture(GL_TEXTURE_2D, bottom);
-
     glBegin(GL_QUADS);
         glTexCoord2f(0, 0); glVertex3f(x0, y0, z0);
         glTexCoord2f(1, 0); glVertex3f(x1, y0, z0);
