@@ -13,6 +13,7 @@ HouseChair::HouseChair()
 
     rightArm.setRotation(90, 0, 0);
     rightArm.setPosition(0.3, 0.3, -0.3);
+    addTag("movable");
 }
 
 void HouseChair::loadTextures()

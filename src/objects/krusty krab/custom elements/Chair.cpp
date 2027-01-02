@@ -4,6 +4,7 @@ Chair::Chair()
     : chairTexture(0)
 {
     calculatePoints();
+    addTag("movable");
 }
 
 void Chair::update(double deltaTime)

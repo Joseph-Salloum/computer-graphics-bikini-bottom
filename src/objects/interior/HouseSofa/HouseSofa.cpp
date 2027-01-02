@@ -14,7 +14,7 @@ HouseSofa::HouseSofa()
 
     backRight.setRotation(0, 0, 90);
     backRight.setPosition(1, 1.2, -0.5);
-
+    addTag("movable");
 }
 
 void HouseSofa::loadTextures()

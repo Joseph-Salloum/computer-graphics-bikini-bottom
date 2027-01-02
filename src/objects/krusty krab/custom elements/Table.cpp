@@ -8,6 +8,7 @@ Table::Table(bool withUmbrella)
 {
     foot.setPosition(0.0, -LEG_HEIGHT, 0.0);
     calculatePoints();
+    addTag("movable");
 }
 
 void Table::loadTextures()

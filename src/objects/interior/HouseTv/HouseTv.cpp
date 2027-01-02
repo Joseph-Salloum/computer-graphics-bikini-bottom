@@ -4,6 +4,7 @@ HouseTv::HouseTv()
 {
     calculateBodyPoints();
     calculateStandPoints();
+    addTag("movable");
 }
 
 void HouseTv::update(double deltaTime)

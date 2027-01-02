@@ -5,6 +5,7 @@ GlassDoor::GlassDoor(double width, double height, int side)
       height(height),
       side(side)
 {
+    addTag("door");
 }
 
 void GlassDoor::update(double deltaTime)

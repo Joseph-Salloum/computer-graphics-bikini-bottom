@@ -2,6 +2,7 @@
 #pragma once
 
 #include <vector>
+#include <string>
 #include <GL/gl.h>
 #include <memory>
 #include "utils/MathUtils.h"
@@ -44,6 +45,11 @@ public:
     // Scale
     void setScale(double x, double y, double z);
 
+    void addTag(const std::string& tag);
+    void removeTag(const std::string& tag);
+    std::vector<std::string> getTags() const;
+    bool isInTag(const std::string& tag) const;
+
     // Vector getters
     const Vector3& getPosition() const;
     const Vector3& getRotation() const;
@@ -76,6 +82,7 @@ protected:
     Vector3 scale;
 
 private:
+    std::vector<std::string> tags;
     std::unique_ptr<Collider> collider;
 
     AnimationController animationController;

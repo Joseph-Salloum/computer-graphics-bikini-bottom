@@ -4,6 +4,7 @@ Car::Car(bool hasWheels)
     : hasWheels(hasWheels)
 {
     calculatePoints();
+    addTag("movable");
 }
 
 void Car::update(double deltatime){
