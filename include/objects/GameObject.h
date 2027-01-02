@@ -10,6 +10,7 @@
 #include "../utils/Texture.h"
 #include "../utils/Color.h"
 #include "physics/Collider.h"
+#include "animation/AnimationController.h"
 #include "physics/PhysicsBody.h"
 
 class GameObject
@@ -64,6 +65,8 @@ public:
 
     ColliderTransform getColliderTransform() const;
 
+    AnimationController& getAnimationController();
+
 protected:
     // Implemented by each derived game object.
     virtual void renderModel() = 0;
@@ -74,5 +77,8 @@ protected:
 
 private:
     std::unique_ptr<Collider> collider;
+
+    AnimationController animationController;
+
     std::unique_ptr<PhysicsBody> physicsBody;
 };
