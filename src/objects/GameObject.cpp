@@ -43,7 +43,7 @@ void GameObject::update(double deltaTime)
 {
     // Default implementation does nothing.
     // Derived objects can override this method.
-    (void)deltaTime;
+    animationController.update(*this, deltaTime);
 }
 
 void GameObject::render()
@@ -142,6 +142,11 @@ ColliderTransform GameObject::getColliderTransform() const {
         scale
     };
 }
+
+AnimationController& GameObject::getAnimationController() {
+    return animationController;
+}
+
 void GameObject::setPhysicsBody(std::unique_ptr<PhysicsBody> body)
 {
     physicsBody = std::move(body);

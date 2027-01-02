@@ -141,6 +141,7 @@ City city;
     // CollisionManager::registerCollider(&pad);
     // CollisionManager::registerCollider(&rocket);
 
+
     // PhysicsWorld physicsWorld;
 
     // rocket.setPhysicsBody(std::make_unique<PhysicsBody>(1.0));
@@ -220,7 +221,9 @@ City city;
             playerPos = playerPos + resolvedDisplacement;
         }
 
-        // physicsWorld.update(deltaTime);
+
+      //  physicsWorld.update(deltaTime);
+        city.update(deltaTime);
 
         // --- [POINT 4c: View Matrix (Camera) + Objects] ---
         glMatrixMode(GL_MODELVIEW);
