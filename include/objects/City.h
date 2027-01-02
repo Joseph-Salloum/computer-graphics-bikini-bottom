@@ -29,7 +29,7 @@ private:
     BoatingSchool school;
     Port port;
     RocketStation station;
-    AnimationTestObject animationTest;
+  //  AnimationTestObject animationTest;
 
     Terrain ground{200.0, 200.0, 2.0, {
         {20, 20, 3.0},
