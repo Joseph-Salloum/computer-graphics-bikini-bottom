@@ -39,8 +39,10 @@ void KrustyKrabExterior::loadTextures()
     }
 
     chemney.loadTextures();
-    upperShell.loadTextures();
-    lowerShell.loadTextures();
+    unsigned int typedShellTexture = LoadTexture("assets/textures/kk/tshell.jpeg");
+    unsigned int emptyShellTexture = LoadTexture("assets/textures/kk/eshell.jpeg");
+    upperShell.passTextures(typedShellTexture);
+    lowerShell.passTextures(emptyShellTexture);
     interior.loadTextures();
 }
 

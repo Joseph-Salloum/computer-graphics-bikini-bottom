@@ -32,6 +32,7 @@ private:
 public:
     BoatingSchoolChair();
     void loadTextures();
+    void passTextures(unsigned int texture);
 
 protected:
     void renderModel() override;

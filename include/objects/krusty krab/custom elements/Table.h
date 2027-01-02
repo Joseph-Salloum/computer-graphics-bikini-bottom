@@ -57,6 +57,8 @@ public:
 
     void passTextures(unsigned int woodTexture);
 
+    void passTextures(unsigned int texture1, unsigned int texture2);
+
 protected:
     void renderModel() override;
 };

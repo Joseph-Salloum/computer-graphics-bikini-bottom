@@ -39,6 +39,7 @@ public:
 
     void update(double deltaTime) override;
     void loadTextures();
+    void passTextures(unsigned int texture);
 
 protected:
     void renderModel() override;

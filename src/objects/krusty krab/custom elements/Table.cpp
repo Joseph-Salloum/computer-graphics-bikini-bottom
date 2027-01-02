@@ -24,6 +24,11 @@ void Table::passTextures(unsigned int texture){
     woodTexture = texture;
 }
 
+void Table::passTextures(unsigned int texture1,unsigned int texture2){
+    woodTexture = texture1;
+    umbrellaTexture = texture2;
+}
+
 void Table::update(double deltaTime)
 {
 }

@@ -13,6 +13,11 @@ void Shell::loadTextures()
     shellTexture = LoadTexture("assets/textures/houses/lot marble.jpg");
 }
 
+void Shell::passTextures(unsigned int texture)
+{
+    shellTexture = texture;
+}
+
 void Shell::renderModel()
 {
     glPushMatrix();
@@ -76,7 +81,7 @@ void Shell::calculatePoints()
     {
         textureCoords.push_back({
             static_cast<float>(point.x / xExtend),
-            static_cast<float>(point.y / yExtend)
+            static_cast<float>(1.0 - point.y / yExtend)
         });
     }
 }

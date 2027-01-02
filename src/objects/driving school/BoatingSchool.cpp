@@ -18,9 +18,12 @@ void BoatingSchool::loadTextures()
     lighthouse.loadTextures();
     fence.loadTextures();
     board.loadTextures();
+    unsigned int shell = LoadTexture("assets/textures/kk/eshell.jpeg");
 
     for (BoatingSchoolChair& chair : chairs)
-        chair.loadTextures();
+    {
+        chair.passTextures(shell);
+    }
 }
 
 void BoatingSchool::renderModel()

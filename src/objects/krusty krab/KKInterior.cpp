@@ -16,10 +16,11 @@ KrustyKrabInterior::KrustyKrabInterior()
 
 void KrustyKrabInterior::loadTextures(){
     unsigned int woodTexture = LoadTexture("assets/textures/kk/kk table.jpeg");
-    unsigned int woodTexture2 = LoadTexture("assets/textures/kk/kk table.jpeg");
+    unsigned int woodTexture2 = LoadTexture("assets/textures/kk/kk chair.jpeg");
+    unsigned int umbrella = LoadTexture("assets/textures/kk/umbrella.jpeg");
     
     for (Table& table : tables)
-        table.passTextures(woodTexture);
+        table.passTextures(woodTexture, umbrella);
     for (Chair& chair : chairs)
         chair.passTextures(woodTexture2);
 }
