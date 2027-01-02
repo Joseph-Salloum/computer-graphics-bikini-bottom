@@ -121,8 +121,6 @@ void Table::renderTop()
 
 void Table::renderSides()
 {
-    // bottomPoints contains the perimeter points only.
-    // The final point duplicates the first point (360 degrees).
     for (size_t i = 0; i < bottomPoints.size() - 1; i++)
     {
         size_t next = i + 1;
@@ -133,16 +131,10 @@ void Table::renderSides()
         const Vector3& bottomA = bottomPoints[i];
         const Vector3& bottomB = bottomPoints[next];
 
-        double uA = static_cast<double>(i) / (bottomPoints.size() - 1);
-        double uB = static_cast<double>(next) / (bottomPoints.size() - 1);
-
         Helper::fillFace(
             {bottomA, bottomB, topB, topA},
             {
-                {static_cast<float>(uA), 0.0f},
-                {static_cast<float>(uB), 0.0f},
-                {static_cast<float>(uB), static_cast<float>(HEIGHT / Y_EXTEND)},
-                {static_cast<float>(uA), static_cast<float>(HEIGHT / Y_EXTEND)}
+                {1,1},{1,1},{1,1},{1,1}
             },
             woodTexture
         );
