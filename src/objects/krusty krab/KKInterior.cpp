@@ -15,10 +15,13 @@ KrustyKrabInterior::KrustyKrabInterior()
 }
 
 void KrustyKrabInterior::loadTextures(){
+    unsigned int woodTexture = LoadTexture("assets/textures/kk/kk table.jpeg");
+    unsigned int woodTexture2 = LoadTexture("assets/textures/kk/kk table.jpeg");
+    
     for (Table& table : tables)
-        table.loadTextures();
+        table.passTextures(woodTexture);
     for (Chair& chair : chairs)
-        chair.loadTextures();
+        chair.passTextures(woodTexture2);
 }
 
 void KrustyKrabInterior::update(double deltaTime)

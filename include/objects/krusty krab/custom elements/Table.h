@@ -1,6 +1,7 @@
 #pragma once
 
 #include "objects/GameObject.h"
+#include "objects/shared/Cylinder.h"
 
 class Table : public GameObject
 {
@@ -10,6 +11,9 @@ private:
     static constexpr double SPIKE_EXTRA = 0.9;
     static constexpr int ANGLE_STEP = 6;
     static constexpr double LEG_HEIGHT = 4;
+
+    static constexpr double FOOT_RADIUS = 0.45;
+    static constexpr double FOOT_HEIGHT = 0.35;
 
     static constexpr double X_EXTEND = RADIUS + SPIKE_EXTRA;
     static constexpr double Y_EXTEND = HEIGHT;
@@ -35,18 +39,23 @@ private:
     std::vector<Vector3> topPoints;
     std::vector<Vector3> bottomPoints;
 
+    Cylinder foot;
+
     void calculatePoints();
 
     void renderTop();
     void renderSides();
 
     void renderLeg();
+    void renderFoot();
 
 public:
     Table(bool withUmbrella = false);
 
     void update(double deltaTime) override;
     void loadTextures();
+
+    void passTextures(unsigned int woodTexture);
 
 protected:
     void renderModel() override;

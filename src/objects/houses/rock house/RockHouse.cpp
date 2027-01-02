@@ -5,6 +5,11 @@ RockHouse::RockHouse()
 {
 }
 
+void RockHouse::loadTextures()
+{
+    rockTexture = LoadTexture("assets/textures/houses/rock.jpeg");
+}
+
 void RockHouse::update(double deltaTime)
 {
     (void)deltaTime;
@@ -12,14 +17,29 @@ void RockHouse::update(double deltaTime)
 
 void RockHouse::renderModel()
 {
-    // Brown rock
-    glColor3f(0.45f, 0.25f, 0.12f);
     GLUquadric* sphere = gluNewQuadric();
 
     gluQuadricNormals(sphere, GLU_SMOOTH);
+    gluQuadricTexture(sphere, GL_TRUE);
+
+    if (rockTexture != 0)
+    {
+        glEnable(GL_TEXTURE_2D);
+        glBindTexture(GL_TEXTURE_2D, rockTexture);
+        glColor3f(1.0f, 1.0f, 1.0f);
+    }
+    else
+    {
+        glDisable(GL_TEXTURE_2D);
+        glColor3f(0.45f, 0.25f, 0.12f);
+    }
+
     gluSphere(sphere, 15.0, 30, 30);
 
     gluDeleteQuadric(sphere);
+
+    glDisable(GL_TEXTURE_2D);
+    glColor3f(1.0f, 1.0f, 1.0f);
 
     renderAntenna();
 }

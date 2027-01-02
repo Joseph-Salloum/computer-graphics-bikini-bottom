@@ -1,382 +1,279 @@
-
+#include <cstdio>
 #include "../../../include/objects/krusty krab/KKExterior.h"
 
-
-KrustyKrabExterior::KrustyKrabExterior(): leftdoor(doorWidth / 2,  wallHeight - addedWood, -1), rightdoor(doorWidth / 2,  wallHeight - addedWood, 1)
+KrustyKrabExterior::KrustyKrabExterior()
+    : rightdoor(doorWidth / 2.0, doorTop, 1),
+      leftdoor(doorWidth / 2.0, doorTop, -1)
 {
-    calculateSidePoints();
-    leftdoor.setPosition(-doorWidth / 2.0, 0, radius - sideThickness + 0.02);
-    rightdoor.setPosition(doorWidth / 2.0, 0, radius - sideThickness + 0.02);
-    chemney.loadTextures();
-    upperShell.loadTextures();
-    lowerShell.loadTextures();
-    chemney.setPosition(-8,wallHeight+radius-sideThickness,0);
+    double frontZ = radius - sideThickness + layerGap;
+
+    leftdoor.setPosition(-doorWidth / 2.0, 0, frontZ);
+    rightdoor.setPosition(doorWidth / 2.0, 0, frontZ);
+    chemney.setPosition(-8, wallHeight + radius - sideThickness, 0);
     upperShell.setPosition(signPos);
     lowerShell.setPosition(signPos);
-    upperShell.setScale(0.7,0.7,0.7);
-    lowerShell.setScale(0.7,0.7,0.7);
-    lowerShell.setRotation(-75,0,180);
-    interior.setPosition(0,0,-depth/2+1);
+    upperShell.setScale(shellScale, shellScale, shellScale);
+    lowerShell.setScale(shellScale, shellScale, shellScale);
+    lowerShell.setRotation(-75, 0, 180);
+    interior.setPosition(0, 0, -depth / 2.0 + 1);
+
+    calculatePoints();
 }
 
 void KrustyKrabExterior::update(double deltaTime)
 {
+    (void)deltaTime;
 }
 
 void KrustyKrabExterior::loadTextures()
 {
-    woodTexture = LoadTexture("assets/textures/wood 1.jpg");
-    flagTexture = LoadTexture("assets/textures/wood 2.jpg");
-    posterTexture = LoadTexture("assets/textures/wood 2.jpg");
-    shellTexture = LoadTexture("assets/textures/wood 3.png");
-    interior.loadTextures();
-}
-
-void KrustyKrabExterior::calculateSidePoints()
-{
-    const double innerRadius = radius - sideThickness;
-
-    outerSidePoints.clear();
-    innerSidePoints.clear();
-
-    for (int i = 0; i < POINTS; i++)
+    woodTexture = LoadTexture("assets/textures/kk/kk exterior wood.jpeg");
+    floorTexture = LoadTexture("assets/textures/kk/kk floor.jpeg");
+    // flagTexture = woodTexture;
+    posterTexture = woodTexture;
+    for (int i = 0; i < 5; ++i)
     {
-        double angle = PI * i / (POINTS - 1);
-        outerSidePoints.push_back({0.0, wallHeight + radius * std::sin(angle), radius * std::cos(angle)});
-        innerSidePoints.push_back({0.0, wallHeight + innerRadius * std::sin(angle), innerRadius * std::cos(angle)});
+        char path[128];
+        std::snprintf(path, sizeof(path), "assets/textures/kk/f%d.jpeg", i + 1);
+        flagTextures[i] = LoadTexture(path);
     }
+
+    chemney.loadTextures();
+    upperShell.loadTextures();
+    lowerShell.loadTextures();
+    interior.loadTextures();
 }
 
 void KrustyKrabExterior::renderModel()
 {
+    GLboolean oldTexture = glIsEnabled(GL_TEXTURE_2D);
+
     interior.render();
+
+    glEnable(GL_TEXTURE_2D);
+    glColor3f(1.0f, 1.0f, 1.0f);
+
     renderSidewalls();
-    renderMainBody();
-    renderBackGlass();
-    renderFrontGlass();
-    renderDoors();
+    renderRoof();
+    renderFloor();
+    renderFrontFrame();
     renderFlags();
     renderPosters();
-    renderShellSign();
-    // renderSurrounding();
+    renderSignPole();
+
+    upperShell.render();
+    lowerShell.render();
     chemney.render();
+    leftdoor.render();
+    rightdoor.render();
+
+    renderGlass();
+
+    if (oldTexture)
+        glEnable(GL_TEXTURE_2D);
+    else
+        glDisable(GL_TEXTURE_2D);
 }
 
 void KrustyKrabExterior::renderSidewalls()
 {
-    double totalLength = radius * PI + 2 * wallHeight;
-    double circleStep = radius * PI / POINTS / totalLength;
-    for (int side = 0; side < 2; side++)
+    for (double side : {-1.0, 1.0})
     {
-        glPushMatrix();
-        if (side == 1)
-            glRotated(180, 0, 1, 0);
+        double outerX = side * width / 2.0;
+        double innerX = side * innerHalfWidth;
 
-        double outerX = -width / 2.0;
-        double innerX = outerX + 3*sideThickness;
-
-        std::vector<Vector3> outerface;
-        std::vector<Vector3> innerface;
-
-        for (int i = 0; i < POINTS - 1; i++)
+        for (size_t i = 0; i + 1 < sideOutline.size(); i++)
         {
-            Vector3 outerA = outerSidePoints[i].copyWithX(outerX);
-            Vector3 outerB = outerSidePoints[i + 1].copyWithX(outerX);
-            Vector3 innerA = outerSidePoints[i].copyWithX(innerX);
-            Vector3 innerB = outerSidePoints[i + 1].copyWithX(innerX);
-
-            outerface.push_back(outerA);
-            innerface.push_back(innerA);
-
-            float vA = static_cast<float>(i * circleStep);
-            float vB = static_cast<float>((i + 1) * circleStep);
+            Vector3 a = sideOutline[i];
+            Vector3 b = sideOutline[i + 1];
 
             Helper::fillFace(
-                {outerA, outerB, innerB, innerA},
-                {{0.0f, vA},
-                 {0.0f, vB},
-                 {1.0f, vB},
-                 {1.0f, vA}},
+                {a.copyWithX(outerX), b.copyWithX(outerX), b.copyWithX(innerX), a.copyWithX(innerX)},
+                {textureCoord(0.0, sideLengths[i]), textureCoord(0.0, sideLengths[i + 1]),
+                 textureCoord(sideWidth, sideLengths[i + 1]), textureCoord(sideWidth, sideLengths[i])},
                 woodTexture);
         }
 
-        Vector3 innerback = innerface.back();
-        Vector3 innerfront = innerface.front();
-        Vector3 outerback = outerface.back();
-        Vector3 outerfront = outerface.front();
-
-        Vector3 ninnerback = innerback.copyWithY(0);
-        Vector3 ninnerfront = innerfront.copyWithY(0);
-        Vector3 nouterback = outerback.copyWithY(0);
-        Vector3 nouterfront = outerfront.copyWithY(0);
-
-        outerface.push_back(nouterback);
-        outerface.push_back(nouterfront);
-
-        innerface.push_back(ninnerback);
-        innerface.push_back(ninnerfront);
-
-        std::vector<std::pair<float, float>> outerUV;
-        std::vector<std::pair<float, float>> innerUV;
-
-        for (const Vector3 &point : outerface)
+        for (double x : {outerX, innerX})
         {
-            outerUV.push_back({static_cast<float>(point.x / (2.0 * radius)),
-                               static_cast<float>(point.y / (wallHeight + radius))});
+            std::vector<Vector3> face;
+            std::vector<std::pair<float, float>> textureCoords;
+
+            for (Vector3 point : sideOutline)
+            {
+                face.push_back(point.copyWithX(x));
+                textureCoords.push_back(textureCoord(point.z + radius, point.y));
+            }
+
+            Helper::fillFace(face, textureCoords, woodTexture);
         }
-
-        for (const Vector3 &point : innerface)
-        {
-            innerUV.push_back({static_cast<float>(point.x / (2.0 * radius)),
-                               static_cast<float>(point.y / (wallHeight + radius))});
-        }
-
-        Helper::fillFace(outerface, outerUV, woodTexture);
-        Helper::fillFace(innerface, innerUV, woodTexture);
-
-        Helper::fillFace(
-            {ninnerback,
-             nouterback,
-             outerback,
-             innerback},
-            {{1.0f, 0},
-             {0.0f, 0},
-             {0.0f, wallHeight / totalLength},
-             {1.0f, wallHeight / totalLength}},
-            woodTexture);
-
-        Helper::fillFace(
-            {ninnerfront,
-             nouterfront,
-             outerfront,
-             innerfront},
-            {{1.0f, 1 - wallHeight / totalLength},
-             {0.0f, 1 - wallHeight / totalLength},
-             {0.0f, 1.0f},
-             {1.0f, 1.0f}},
-            woodTexture);
-        glPopMatrix();
     }
 }
 
-void KrustyKrabExterior::renderMainBody()
+void KrustyKrabExterior::renderRoof()
 {
-    double circleStep = 1 / POINTS;
-    double x1 = width / 2.0;
-    double x2 = -width / 2.0;
+    double right = innerHalfWidth;
+    double left = -innerHalfWidth;
 
-    for (int i = 0; i < POINTS - 1; i++)
+    for (size_t i = 0; i + 1 < roofPoints.size(); i++)
     {
-        Vector3 p1 = innerSidePoints[i];
-        Vector3 p2 = innerSidePoints[i + 1];
+        Vector3 a = roofPoints[i];
+        Vector3 b = roofPoints[i + 1];
 
         Helper::fillFace(
-            {{x1, p1.y, p1.z},
-             {x2, p1.y, p1.z},
-             {x2, p2.y, p2.z},
-             {x1, p2.y, p2.z}},
-            {{1, i * circleStep}, {0, i * circleStep}, {0, (i + 1) * circleStep}, {1, (i + 1) * circleStep}},
+            {a.copyWithX(left), a.copyWithX(right), b.copyWithX(right), b.copyWithX(left)},
+            {textureCoord(0.0, roofLengths[i]), textureCoord(right - left, roofLengths[i]),
+             textureCoord(right - left, roofLengths[i + 1]), textureCoord(0.0, roofLengths[i + 1])},
             woodTexture);
     }
 }
 
-void KrustyKrabExterior::renderFrontGlass()
+void KrustyKrabExterior::renderFloor()
 {
-    GLboolean oldBlend = glIsEnabled(GL_BLEND);
-    GLboolean oldTexture = glIsEnabled(GL_TEXTURE_2D);
-    GLboolean oldDepthMask;
+    double x = width / 2.0;
+    double z = depth / 2.0;
+    float vMax = static_cast<float>(depth / width);
 
-    glGetBooleanv(GL_DEPTH_WRITEMASK, &oldDepthMask);
+    Helper::fillFace(
+        {{-x, layerGap, -z}, {x, layerGap, -z}, {x, layerGap, z}, {-x, layerGap, z}},
+        {{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, vMax}, {0.0f, vMax}},
+        floorTexture);
+}
 
-    glDisable(GL_TEXTURE_2D);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glDepthMask(GL_FALSE);
-
-    glColor4f(0.45f, 0.85f, 0.95f, 0.35f);
-
-    double z = radius - sideThickness + 0.02;
+void KrustyKrabExterior::renderFrontFrame()
+{
+    double z = radius - sideThickness + 2.0 * layerGap;
     double doorHalf = doorWidth / 2.0;
 
-    // Left glass panel.
-
-    Helper::fillFace({{-width / 2.0 + sideThickness*3, 0.0, z},
-                      {-doorHalf, 0.0, z},
-                      {-doorHalf, wallHeight - addedWood, z},
-                      {-width / 2.0 + sideThickness*3, wallHeight - addedWood, z}});
-
-    // Right glass panel.
-
-    Helper::fillFace({{doorHalf, 0.0, z},
-                      {width / 2.0 - sideThickness*3, 0.0, z},
-                      {width / 2.0 - sideThickness*3, wallHeight - addedWood, z},
-                      {doorHalf, wallHeight - addedWood, z}});
-
-    glDepthMask(oldDepthMask);
-
-    if (!oldBlend)
-        glDisable(GL_BLEND);
-
-    if (oldTexture)
-        glEnable(GL_TEXTURE_2D);
-
-    Helper::fillFace({{-doorHalf - 0.5, 0.0, z + 0.01},
-                      {-doorHalf, 0.0, z + 0.01},
-                      {-doorHalf, wallHeight - addedWood, z + 0.01},
-                      {-doorHalf - 0.5, wallHeight - addedWood, z + 0.01}},
-                     {{0, 0}, {0, 1}, {1, 1}, {1, 0}},
-                     woodTexture);
-
-    // Right glass panel.
-
-    Helper::fillFace({{doorHalf, 0.0, z + 0.01},
-                      {doorHalf + 0.5, 0.0, z + 0.01},
-                      {doorHalf + 0.5, wallHeight - addedWood, z + 0.01},
-                      {doorHalf, wallHeight - addedWood, z + 0.01}},
-                     {{0, 0}, {0, 1}, {1, 1}, {1, 0}},
-                     woodTexture);
-//added wood
-
-    Helper::fillFace({{-width / 2.0 + sideThickness*3, wallHeight, z},
-                      {-width / 2.0 + sideThickness*3, wallHeight - addedWood, z},
-                      {width / 2.0 - sideThickness*3, wallHeight - addedWood, z},
-                      {width / 2.0 - sideThickness*3, wallHeight, z}},
-                     {{0, 0}, {0, 1/5}, {1, 1/5}, {1, 0}},
-                     woodTexture);
-}
-
-void KrustyKrabExterior::renderBackGlass()
-{
-    GLboolean oldBlend = glIsEnabled(GL_BLEND);
-    GLboolean oldTexture = glIsEnabled(GL_TEXTURE_2D);
-    GLboolean oldDepthMask;
-
-    glGetBooleanv(GL_DEPTH_WRITEMASK, &oldDepthMask);
-
-    glDisable(GL_TEXTURE_2D);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glDepthMask(GL_FALSE);
-
-    glColor4f(0.45f, 0.85f, 0.95f, 0.35f);
-
-    double z = -radius + sideThickness - 0.02;
-
-    Helper::fillFace({{-width / 2.0 + sideThickness, 0.0, z},
-                      {-width / 2.0 + sideThickness, wallHeight, z},
-                      {width / 2.0 - sideThickness, wallHeight, z},
-                      {width / 2.0 - sideThickness, 0.0, z}});
-
-    glDepthMask(oldDepthMask);
-
-    if (!oldBlend)
-        glDisable(GL_BLEND);
-
-    if (oldTexture)
-        glEnable(GL_TEXTURE_2D);
-
-    glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-}
-
-void KrustyKrabExterior::renderDoors()
-{
-    rightdoor.render();
-    leftdoor.render();
+    renderWoodPanel(-doorHalf - frameWidth, -doorHalf, 0.0, doorTop, z);
+    renderWoodPanel(doorHalf, doorHalf + frameWidth, 0.0, doorTop, z);
+    renderWoodPanel(-innerHalfWidth, innerHalfWidth, doorTop, wallHeight, z);
 }
 
 void KrustyKrabExterior::renderFlags()
 {
-    const int FLAG_COUNT = 5;
-    const double flagWidth = 2;
-    const double flagHeight = 1.2;
-    const double startX = -9;
-    const double y = wallHeight - addedWood/2 ;
-    const double z = radius;
-    const double spaceBetween = (-2 * startX - FLAG_COUNT * flagWidth) / (FLAG_COUNT - 1);
-    const double fullAngle = 13;
+    double spacing = (-2.0 * flagStartX - flagCount * flagWidth) / (flagCount - 1);
+    double y = wallHeight - addedWood / 2.0;
 
-    // glRotated(-angle , 0, 0 , 1);
-    for (int i = 0; i < FLAG_COUNT; i++)
+    for (int i = 0; i < flagCount; i++)
     {
-        double x = startX + i * (spaceBetween + flagWidth);
-        double angle = -fullAngle + i * 2 * fullAngle / (FLAG_COUNT - 1);
+        double angle = -flagAngle + i * 2.0 * flagAngle / (flagCount - 1);
+
         glPushMatrix();
-        glTranslated(x, y + angle * angle / 240, z);
+        glTranslated(flagStartX + i * (spacing + flagWidth), y + angle * angle / flagSag, radius);
         glRotated(angle, 0, 0, 1);
-        Helper::fillFace(
-            {{0, 0, 0},
-             {0 + flagWidth, 0, 0},
-             {0 + flagWidth, 0 + flagHeight, 0},
-             {0, 0 + flagHeight, 0}},
-            {{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}},
-            flagTexture);
+        renderImage(0.0, 0.0, 0.0, flagWidth, flagHeight, flagTextures[i]);
         glPopMatrix();
     }
 }
 
 void KrustyKrabExterior::renderPosters()
 {
-    double posterY = 3.5;
-    const double z = radius - 0.075;
-    const double centerOffset = doorWidth / 2.0 + 3.0;
+    double offset = doorWidth / 2.0 + posterOffset;
+    double z = radius - posterInset;
 
-    for (int side = -1; side <= 1; side += 2, posterY-=1.9)
-    {
-        double centerX = side * centerOffset;
-
-        Helper::fillFace(
-            {{centerX - posterWidth / 2.0, posterY, z},
-             {centerX + posterWidth / 2.0, posterY, z},
-             {centerX + posterWidth / 2.0, posterY + posterHeight, z},
-             {centerX - posterWidth / 2.0, posterY + posterHeight, z}},
-            {{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}},
-            posterTexture);
-    }
+    renderImage(-offset - posterWidth / 2.0, posterY, z, posterWidth, posterHeight, posterTexture);
+    renderImage(offset - posterWidth / 2.0, posterY - posterDrop, z, posterWidth, posterHeight, posterTexture);
 }
 
-void KrustyKrabExterior::renderShellSign()
+void KrustyKrabExterior::renderSignPole()
 {
-    const double shellRadius = 5.8;
+    glDisable(GL_TEXTURE_2D);
+    glColor3fv(poleColor);
 
-    // Sign pole.
+    Helper::fillFace({{signPos.x - poleHalfWidth, 0.0, signPos.z},
+                      {signPos.x + poleHalfWidth, 0.0, signPos.z},
+                      {signPos.x + poleHalfWidth, signPos.y, signPos.z},
+                      {signPos.x - poleHalfWidth, signPos.y, signPos.z}});
 
-    glColor3f(0.6,0.6,0.3);
-    glPushMatrix();
-    glTranslated(signPos.x,0,signPos.z);
-    Helper::fillFace(
-        {{0 - 0.12, signPos.y, 0},
-         {0 + 0.12, signPos.y, 0},
-         {0 + 0.12, 0 , 0},
-         {0 - 0.12, 0 , 0}}
-        );
-    glPopMatrix();
-    upperShell.render();
-    lowerShell.render();
-
+    glEnable(GL_TEXTURE_2D);
+    glColor3f(1.0f, 1.0f, 1.0f);
 }
 
-void KrustyKrabExterior::renderSurrounding()
+void KrustyKrabExterior::renderGlass()
 {
-    double halfWidth = width / 2.0;
-    double frontZ = depth / 2.0;
-    double backZ = -depth / 2.0;
+    GLboolean oldBlend = glIsEnabled(GL_BLEND);
+    GLboolean oldDepthMask;
+    glGetBooleanv(GL_DEPTH_WRITEMASK, &oldDepthMask);
 
-    double outerX = halfWidth + sideThickness;
-    double outerFrontZ = frontZ + sideThickness;
-    double outerBackZ = backZ - sideThickness;
+    glDisable(GL_TEXTURE_2D);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDepthMask(GL_FALSE);
+    glColor4fv(glassColor);
 
+    double frontZ = radius - sideThickness + layerGap;
+    double backZ = -frontZ;
+    double inner = innerHalfWidth;
     double doorHalf = doorWidth / 2.0;
 
-    double leftDoorX = -doorHalf;
-    double rightDoorX = doorHalf;
+    Helper::fillFace({{-inner, 0.0, backZ}, {inner, 0.0, backZ},
+                      {inner, wallHeight, backZ}, {-inner, wallHeight, backZ}});
+    Helper::fillFace({{-inner, 0.0, frontZ}, {-doorHalf, 0.0, frontZ},
+                      {-doorHalf, doorTop, frontZ}, {-inner, doorTop, frontZ}});
+    Helper::fillFace({{doorHalf, 0.0, frontZ}, {inner, 0.0, frontZ},
+                      {inner, doorTop, frontZ}, {doorHalf, doorTop, frontZ}});
 
-    double bottomY = 0.0;
-    double topY = wallHeight;
+    glDepthMask(oldDepthMask);
 
-    double uOuterLeft = 0.0f;
-    double uOuterRight = 1.0f;
-    double vBottom = 0.0f;
-    double vTop = 1.0f;
+    if (!oldBlend)
+        glDisable(GL_BLEND);
 
-    //todo kinda bored ;)
+    glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+}
+
+void KrustyKrabExterior::renderWoodPanel(double left, double right, double bottom, double top, double z)
+{
+    double x = width / 2.0;
+
+    Helper::fillFace(
+        {{left, bottom, z}, {right, bottom, z}, {right, top, z}, {left, top, z}},
+        {textureCoord(bottom, left), textureCoord(bottom, right),
+         textureCoord(top, right), textureCoord(top, left)},
+        woodTexture);
+}
+
+void KrustyKrabExterior::renderImage(double x, double y, double z, double w, double h, unsigned int texture)
+{
+    Helper::fillFace(
+        {{x, y, z}, {x + w, y, z}, {x + w, y + h, z}, {x, y + h, z}},
+        {{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}},
+        texture);
+}
+
+std::pair<float, float> KrustyKrabExterior::textureCoord(double u, double v)
+{
+    return {static_cast<float>(u / TEXTURE_SPAN), static_cast<float>(v / TEXTURE_SPAN)};
+}
+
+void KrustyKrabExterior::calculatePoints()
+{
+    double innerRadius = radius - sideThickness;
+
+    sideOutline = {{0.0, 0.0, radius}};
+    roofPoints.clear();
+
+    for (int i = 0; i < POINTS; i++)
+    {
+        double angle = PI * i / (POINTS - 1);
+
+        sideOutline.push_back({0.0, wallHeight + radius * std::sin(angle), radius * std::cos(angle)});
+        roofPoints.push_back({0.0, wallHeight + innerRadius * std::sin(angle), innerRadius * std::cos(angle)});
+    }
+
+    sideOutline.push_back({0.0, 0.0, -radius});
+
+    sideLengths = calculateLengths(sideOutline);
+    roofLengths = calculateLengths(roofPoints);
+}
+
+std::vector<double> KrustyKrabExterior::calculateLengths(const std::vector<Vector3>& points)
+{
+    std::vector<double> lengths = {0.0};
+
+    for (size_t i = 1; i < points.size(); i++)
+        lengths.push_back(lengths.back() + std::hypot(points[i].y - points[i - 1].y,
+                                                      points[i].z - points[i - 1].z));
+
+    return lengths;
 }

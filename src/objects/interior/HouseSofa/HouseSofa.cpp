@@ -19,14 +19,15 @@ HouseSofa::HouseSofa()
 
 void HouseSofa::loadTextures()
 {
-    seatTexture = LoadTexture("assets/textures/sofa seat.jpeg");
+    seatTexture = LoadTexture("assets/textures/interior/sofa seat.jpeg");
 
-    unsigned int backTexture = LoadTexture("assets/textures/sofa back.jpeg");
-    unsigned int backFace = LoadTexture("assets/textures/sofa back.jpeg");
+    unsigned int backTexture = LoadTexture("assets/textures/interior/sofaback.jpg");
+    unsigned int backFace = LoadTexture("assets/textures/interior/sofaback.jpg");
 
     backLeft.passtexture(backTexture, backFace);
     backMiddle.passtexture(backTexture, backFace);
     backRight.passtexture(backTexture, backFace);
+    seat.passtexture(seatTexture);
 }
 
 void HouseSofa::update(double deltaTime)

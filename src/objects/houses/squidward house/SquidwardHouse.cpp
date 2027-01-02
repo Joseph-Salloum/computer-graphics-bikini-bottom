@@ -1,7 +1,7 @@
 #include "../../../../include/objects/houses/squidward house/SquidwardHouse.h"
 
 void SquidwardHouse::loadTextures() {
-    houseTexture = LoadTexture("assets/textures/houses/lot marble.jpg");
+    houseTexture = LoadTexture("assets/textures/houses/squidward.jpeg");
 }
 
 SquidwardHouse::SquidwardHouse(double upperRadius, double lowerRadius, double height): upperRadius(upperRadius),lowerRadius(lowerRadius),height(height){

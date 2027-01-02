@@ -17,10 +17,10 @@ HouseChair::HouseChair()
 
 void HouseChair::loadTextures()
 {
-    backTexture = LoadTexture("assets/textures/chair back.jpeg");
-    seatTexture = LoadTexture("assets/textures/chair seat face.jpeg");
-    seatsidesTexture = LoadTexture("assets/textures/chair seat sides.jpeg");
-    armTexture = LoadTexture("assets/textures/chair seat sides.jpeg");
+    backTexture = LoadTexture("assets/textures/interior/chair back face.jpeg");
+    seatTexture = LoadTexture("assets/textures/interior/chair seat face.jpeg");
+    seatsidesTexture = LoadTexture("assets/textures/interior/chair seat sides.jpeg");
+    armTexture = LoadTexture("assets/textures/interior/chair seat sides.jpeg");
 
     seat.passtexture(seatsidesTexture, seatTexture);
     leftArm.passtexture(armTexture, armTexture);
