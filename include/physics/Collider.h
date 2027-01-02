@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include "utils/MathUtils.h"
 #include "ColliderWorldGeometry.h"
 
@@ -30,6 +31,8 @@ public:
     bool isEnabled() const {
         return enabled;
     }
+
+    virtual std::unique_ptr<Collider> clone() const = 0;
 
     virtual ColliderWorldGeometry calculateWorldGeometry(const ColliderTransform& transform) const = 0;
 

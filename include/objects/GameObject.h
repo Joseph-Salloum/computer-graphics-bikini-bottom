@@ -17,6 +17,11 @@ public:
     GameObject();
     virtual ~GameObject() = default;
 
+    GameObject(const GameObject& other);
+    GameObject& operator=(const GameObject& other);
+    GameObject(GameObject&&) noexcept = default;
+    GameObject& operator=(GameObject&&) noexcept = default;
+
     // Update the object's logic.
     virtual void update(double deltaTime);
 

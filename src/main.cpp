@@ -9,6 +9,8 @@
 #include <GLFW/glfw3.h>
 #include <cstdlib>
 #include <ctime>
+#include <memory>
+#include <variant>
 #include <GL/glu.h>
 #include "objects/TestObject.h"
 #include "../include/objects/houses/pineapple house/PineappleHouse.h"
@@ -19,6 +21,8 @@
 #include "../include/objects/rocket station/custom elements/Rocket.h"
 #include "../include/objects/rocket station/custom elements/LaunchTowerArm.h"
 #include "graphics/Camera.h"
+#include "physics/CapsuleCollider.h"
+#include "physics/CollisionManager.h"
 
 namespace
 {
@@ -105,7 +109,10 @@ int main()
     // --- [POINT 3: Mouse & Key Callbacks] ---
     Camera camera;
     camera.setMode(CameraMode::FreeRoam);
-    Vector3 playerPos{0.0, 5.0, -0.0};
+
+    // playerPos represents the player's feet/base position, not the camera eye position.
+    Vector3 playerPos{0.0, 2.0, 8.0};
+    CapsuleCollider playerCollider{0.65, 4.0, Vector3{0.0, 2.0, 0.0}};
 
     g_camera = &camera;
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
@@ -151,6 +158,11 @@ lowerRight.setPosition({-2.5, lowerY, 0.0});
 upperLeft.setPosition({-2.5, upperY, 0.0});
 upperRight.setPosition({-2.5, upperY, 0.0});
     rocket.loadTextures();
+
+    // The launch pad is the first registered environment collider. Other environment
+    // GameObjects can be registered in the same way once their collider dimensions are known.
+    CollisionManager::registerCollider(&pad);
+    CollisionManager::registerCollider(&rocket);
 
     while (!glfwWindowShouldClose(window))
     {
@@ -199,11 +211,27 @@ upperRight.setPosition({-2.5, upperY, 0.0});
 
         if (camera.getMode() == CameraMode::FreeRoam)
         {
+            // Developer camera: intentionally ignores all collision constraints.
             camera.updateFreeRoam(forwardInput, rightInput, upInput, deltaTime);
         }
-        else
+        else if (camera.getMode() == CameraMode::FirstPerson ||
+                 camera.getMode() == CameraMode::ThirdPerson)
         {
-            camera.updatePlayerMovement(playerPos, forwardInput, rightInput, deltaTime);
+            const Vector3 desiredDisplacement = camera.calculatePlayerDisplacement(
+                forwardInput, rightInput, deltaTime);
+
+            const ColliderTransform playerTransform{
+                playerPos,
+                Vector3{0.0, 0.0, 0.0},
+                Vector3{1.0, 1.0, 1.0}};
+
+            const CapsuleGeometry playerGeometry = std::get<CapsuleGeometry>(
+                playerCollider.calculateWorldGeometry(playerTransform));
+
+            const Vector3 resolvedDisplacement = CollisionManager::resolveCapsuleMovement(
+                playerGeometry, desiredDisplacement);
+
+            playerPos = playerPos + resolvedDisplacement;
         }
 
         // --- [POINT 4c: View Matrix (Camera) + Objects] ---
@@ -228,6 +256,9 @@ upperRight.setPosition({-2.5, upperY, 0.0});
         glfwPollEvents();
     }
 
+    CollisionManager::unRegisterCollider(&pad);
+    CollisionManager::unRegisterCollider(&rocket);
+    
     g_camera = nullptr;
     glfwDestroyWindow(window);
     glfwTerminate();
