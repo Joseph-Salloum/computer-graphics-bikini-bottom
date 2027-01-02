@@ -1,0 +1,64 @@
+#include "objects/City.h"
+
+City::City()
+    : pineapple(),
+      rock(),
+      squidward(5, 8, 27),
+      kk(),
+      school(),
+      port(),
+      station()
+{
+    pineapple.setScale(1.1, 1.1, 1.1);
+    pineapple.setPosition(-80.0, 0.0, -63.0);
+    pineapple.setRotation(0.0, 90.0, 0.0);
+
+    rock.setScale(0.6, 0.6, 0.6);
+    rock.setPosition(-78.0, 0.0, -28.0);
+    rock.setRotation(0.0, 90.0, 0.0);
+
+    squidward.setScale(1.0, 1.0, 1.0);
+    squidward.setPosition(-80.0, 0.0, 5.0);
+    squidward.setRotation(0.0, 90.0, 0.0);
+
+    kk.setScale(1.1, 1.1, 1.1);
+    kk.setPosition(-17.0, 0.0, -20.0);
+
+    school.setScale(0.8, 0.8, 0.8);
+    school.setPosition(58.0, 0.0, -50.0);
+
+    station.setScale(1.7, 1.7, 1.7);
+    station.setPosition(-82.0, 0.0, 70.0);
+    station.setRotation(0.0, 180.0, 0.0);
+
+    port.setScale(2.0, 2.0, 2.0);
+    port.setPosition(50.0, 0.0, 61.0);
+}
+
+void City::loadTextures()
+{
+    pineapple.loadTextures();
+    squidward.loadTextures();
+    kk.loadTextures();
+    school.loadTextures();
+    port.loadTextures();
+    station.loadTextures();
+}
+
+void City::update(double deltaTime)
+{
+    port.update(deltaTime);
+}
+
+void City::renderModel()
+{
+    ground.render();
+
+    pineapple.render();
+    rock.render();
+    squidward.render();
+    kk.render();
+    school.render();
+    port.render();
+    station.render();
+}
