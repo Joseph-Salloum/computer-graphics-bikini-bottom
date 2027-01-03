@@ -17,6 +17,7 @@
 #include "physics/CapsuleCollider.h"
 #include "physics/CollisionManager.h"
 #include "physics/PhysicsWorld.h"
+#include "physics/DebugRenderer.h"
 #include "objects/City.h"
 
 namespace
@@ -24,6 +25,8 @@ namespace
     // GLFW C callbacks don't take member functions, so we point to the active Camera.
     Camera *g_camera = nullptr;
     bool g_cursorLocked = true;
+    bool g_jumpRequested = false;
+    bool g_showColliders = false;
 
     void mouseCallback(GLFWwindow * /*window*/, double xpos, double ypos)
     {
@@ -40,8 +43,19 @@ namespace
             return;
         }
 
+        // F3 toggles collision-volume visualization without changing game behavior.
+        if (key == GLFW_KEY_F3)
+        {
+            g_showColliders = !g_showColliders;
+        }
         // Switch camera modes with number keys 1..4
-        if (key == GLFW_KEY_1)
+        else if (key == GLFW_KEY_SPACE &&
+            (g_camera->getMode() == CameraMode::FirstPerson ||
+             g_camera->getMode() == CameraMode::ThirdPerson))
+        {
+            g_jumpRequested = true;
+        }
+        else if (key == GLFW_KEY_1)
         {
             g_camera->setMode(CameraMode::FirstPerson);
         }
@@ -207,22 +221,15 @@ City city;
             const Vector3 desiredDisplacement = camera.calculatePlayerDisplacement(
                 forwardInput, rightInput, deltaTime);
 
-            const ColliderTransform playerTransform{
+            playerPos = city.updatePlayerMovement(
                 playerPos,
-                Vector3{0.0, 0.0, 0.0},
-                Vector3{1.0, 1.0, 1.0}};
-
-            const CapsuleGeometry playerGeometry = std::get<CapsuleGeometry>(
-                playerCollider.calculateWorldGeometry(playerTransform));
-
-            const Vector3 resolvedDisplacement = CollisionManager::resolveCapsuleMovement(
-                playerGeometry, desiredDisplacement);
-
-            playerPos = playerPos + resolvedDisplacement;
+                playerCollider,
+                desiredDisplacement,
+                deltaTime,
+                g_jumpRequested);
         }
 
-
-      //  physicsWorld.update(deltaTime);
+        g_jumpRequested = false;
         city.update(deltaTime);
 
         // --- [POINT 4c: View Matrix (Camera) + Objects] ---
@@ -233,6 +240,21 @@ City city;
         glPushMatrix();
         
         city.render();
+
+        if (g_showColliders)
+        {
+            city.renderDebugColliders();
+            if (camera.getMode() == CameraMode::FirstPerson ||
+                camera.getMode() == CameraMode::ThirdPerson)
+            {
+                const ColliderTransform playerTransform{
+                    playerPos,
+                    Vector3{0.0, 0.0, 0.0},
+                    Vector3{1.0, 1.0, 1.0}};
+                DebugRenderer::renderCollider(
+                    playerCollider, playerTransform, 1.0f, 0.9f, 0.1f);
+            }
+        }
 
         glPopMatrix();
 

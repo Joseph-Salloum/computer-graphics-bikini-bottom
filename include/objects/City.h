@@ -1,5 +1,8 @@
 #pragma once
 
+#include <memory>
+#include <vector>
+
 #include "objects/GameObject.h"
 #include "objects/Terrain.h"
 #include "houses/pineapple house/PineappleHouse.h"
@@ -10,26 +13,47 @@
 #include "port/Port.h"
 #include "rocket station/RocketStation.h"
 #include "animation/AnimationTestObject.h"
+#include "physics/CapsuleCollider.h"
 
 class City : public GameObject
 {
 public:
     City();
+    ~City() override;
+
     void loadTextures();
     void update(double deltaTime) override;
+
+    // Renders the registered environment collision proxies for development/debugging.
+    void renderDebugColliders() const;
+
+    // Applies horizontal movement, gravity, jumping, and collision resolution to the player.
+    Vector3 updatePlayerMovement(
+        const Vector3& playerPosition,
+        const CapsuleCollider& playerCollider,
+        const Vector3& horizontalDisplacement,
+        double deltaTime,
+        bool jumpRequested);
 
 protected:
     void renderModel() override;
 
 private:
+    void addCollisionBox(
+        const GameObject& owner,
+        const Vector3& localCenter,
+        const Vector3& localHalfExtents,
+        bool isGround = false);
+
+    void configureEnvironmentColliders();
+
     PineappleHouse pineapple;
     RockHouse rock;
     SquidwardHouse squidward;
-    KrustyKrabExterior kk; 
+    KrustyKrabExterior kk;
     BoatingSchool school;
     Port port;
     RocketStation station;
-  //  AnimationTestObject animationTest;
 
     Terrain ground{200.0, 200.0, 2.0, {
         {20, 20, 3.0},
@@ -42,4 +66,9 @@ private:
         {30, 25, 0.0},
         {60, 70, 1.5}
     }};
+
+    // Collision-only GameObjects. They have no rendering responsibilities.
+    std::vector<std::unique_ptr<GameObject>> collisionVolumes;
+
+    double playerVerticalVelocity{0.0};
 };

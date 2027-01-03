@@ -268,6 +268,39 @@ bool CollisionManager::capsuleOverlapsEnvironment(const CapsuleGeometry& capsule
     return false;
 }
 
+bool CollisionManager::isCapsuleGrounded(
+    const CapsuleGeometry& capsule,
+    double probeDistance)
+{
+    if (probeDistance <= 0.0)
+        return false;
+
+    const CapsuleGeometry probe = translated(
+        capsule, Vector3{0.0, -probeDistance, 0.0});
+
+    for (GameObject* object : objects)
+    {
+        if (object == nullptr || !object->isInTag("ground"))
+            continue;
+
+        Collider* collider = object->getCollider();
+        if (collider == nullptr || !collider->isEnabled())
+            continue;
+
+        const ColliderWorldGeometry geometry =
+            collider->calculateWorldGeometry(object->getColliderTransform());
+        const auto* box = std::get_if<AABBGeometry>(&geometry);
+        if (box == nullptr)
+            continue;
+
+        Collision ignored{};
+        if (checkCapsuleVsAABB(probe, *box, ignored))
+            return true;
+    }
+
+    return false;
+}
+
 Vector3 CollisionManager::resolveCapsuleMovement(
     const CapsuleGeometry& capsule,
     const Vector3& desiredDisplacement)

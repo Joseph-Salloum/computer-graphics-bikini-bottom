@@ -1,28 +1,27 @@
-Dynamic AABB collision-response patch
+Legacy OpenGL Bikini Bottom - Collider Debug Rendering
 
-Apply these files from the project root, preserving the include/ and src/ directory structure:
+Files in this patch:
+- include/physics/DebugRenderer.h
+- src/physics/DebugRenderer.cpp
+- include/objects/City.h
+- src/objects/City.cpp
+- src/main.cpp
 
-- include/physics/CollisionManager.h
-- src/physics/CollisionManager.cpp
-- src/physics/PhysicsWorld.cpp
+Installation:
+1. Extract the archive into the project root, preserving the folder structure.
+2. Allow the three existing files (City.h, City.cpp, main.cpp) to be replaced.
+3. Reconfigure/rebuild the CMake project.
 
-This patch connects PhysicsWorld to CollisionManager for dynamic bodies whose enabled collider
-produces AABBGeometry. Their movement is resolved against registered static and kinematic AABB
-colliders. Movement is subdivided into small steps and resolved one axis at a time, allowing
-basic sliding along obstacles. Velocity on a blocked axis is cleared, so gravity does not keep
-accelerating a body into the supporting surface.
+Controls:
+- Press F3 to toggle collider debug rendering.
+- Press F3 again to hide it.
 
-Important integration requirements:
-1. The rocket must have an AABBCollider.
-2. The rocket must be registered with both PhysicsWorld and CollisionManager.
-3. The launch pad must have an AABBCollider and be registered with CollisionManager.
-4. Keep unregister calls before the registered GameObjects are destroyed.
+Visualization:
+- Red/orange wireframes: environment collision proxies.
+- Cyan/blue wireframes: walkable ground/platform collision proxies.
+- Yellow wireframe: player capsule (only in FirstPerson/ThirdPerson modes).
 
-Limitations of this milestone:
-- Dynamic AABB vs static/kinematic AABB only.
-- Dynamic-vs-dynamic collision response is not implemented.
-- Capsule, sphere, and OBB dynamic-body response is not implemented.
-- Restitution, friction, angular motion, and continuous collision detection are deferred.
-
-CMake uses source globbing in this project. If necessary, re-run CMake configure after replacing
-these files, then build normally.
+The renderer draws the actual world-space geometry returned by each collider's
+calculateWorldGeometry() method. AABB, OBB, sphere, and capsule geometry are
+supported. Disabled colliders are skipped. Debug rendering does not alter
+collision state or physics behavior.
